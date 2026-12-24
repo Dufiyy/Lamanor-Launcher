@@ -36,10 +36,16 @@ Daha sonra `docs/LAMANOR_SKIN_NETWORK_DEPLOY_TR.md` adımlarını uygula. Gerçe
 
 Paket sürümü `0.1.2`; PATCH39 geliştirme paketi, Stable `0.1.3` yayını değildir.
 
+## PATCH41 — Auth oturumu ve e-posta doğrulama
 
-## PATCH40 — Lamanor hesabı arayüzü
+`npm run check` PATCH41 sonrasında tam olarak çalıştırılmış ve başarılı tamamlanmıştır.
 
-- `npm run check`: başarılı.
-- Skin Network hesap formu, giriş/kayıt sekmeleri, parola doğrulama ve göster/gizle sözleşmesi geçti.
-- Giriş yapmadan skin seçildiğinde hesap panelinin görünür hâle gelmesi ve başarılı girişten sonra bekleyen skin'in otomatik devam etmesi test edildi.
-- Gerçek Supabase e-posta doğrulama/SMTP akışı ve Windows Electron görsel kabul testi kullanıcı ortamında yapılmalıdır.
+- Supabase snake_case/camelCase token normalizasyonu.
+- E-posta doğrulaması bekleyen signup yanıtında session olmaması.
+- Eksik token alanı için güvenli hata tanısı.
+- Signup/resend `redirect_to` ve Vercel `LAMANOR_PUBLIC_URL` doğrulaması.
+- Lamanor `verify-email.html` yönlendirme/fragment temizliği.
+- Türkçe Confirm Signup e-posta şablonu sözleşmesi.
+- Önceki launcher, skin, mod, shader, hesap ve release regresyon testleri.
+
+Gerçek Supabase/SMTP e-posta gönderimi ve canlı Vercel Production deployment kullanıcı projesinde yapılmalıdır.

@@ -69,3 +69,12 @@ Bridge yalnızca doğrulanmış online-mode UUID'leri için çözümleme yapar. 
 7. Bir skin seçimini değiştir; Paper köprüsünün çevrimiçi profili yenilediğini doğrula.
 
 Gerçek Supabase/Vercel deploy, Microsoft Client ID ve Paper JAR kurulumu yapılmadan canlı skin paylaşımı çalışmaz. Bu dosyadaki adımlar kaynak paketiyle birlikte kullanıcı tarafından kendi altyapısında tamamlanmalıdır.
+
+## PATCH41 — Lamanor e-posta doğrulama yönlendirmesi
+
+1. Vercel Production Environment Variables'a `LAMANOR_PUBLIC_URL=https://lamanor-skin-network.vercel.app` ekle (kendi gerçek production domain'ini kullan).
+2. Supabase Authentication → URL Configuration → Site URL değerini aynı domain'in kök adresi yap.
+3. Redirect URLs listesine `https://lamanor-skin-network.vercel.app/verify-email.html` ekle.
+4. Vercel'e `api/skin-network.js`, `verify-email.html` ve `vercel.json` içeren PATCH41 kaynaklarını deploy et.
+5. Supabase Confirm signup şablonunda `{{ .ConfirmationURL }}` kullan. Örnek tasarım `docs/email-templates/CONFIRM_SIGNUP_TR.html` dosyasındadır.
+6. Gönderen adı/adresi için Supabase Authentication → SMTP Settings altında kendi doğrulanmış alan adının SMTP bilgisini tanımla. Ayrıntı: `docs/PATCH41_AUTH_EMAIL_SETUP_TR.md`.

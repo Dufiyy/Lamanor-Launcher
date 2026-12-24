@@ -1,22 +1,12 @@
 # Lamanor Launcher
 
-**Paket taban sürümü: `0.1.2` · PATCH40 Lamanor Skin Network Account UX**  
+**Paket taban sürümü: `0.1.2` · PATCH39 Lamanor Skin Network**  
 **Platform hedefi: Windows 10/11 x64**  
 **Teknoloji: Electron + JavaScript + NSIS**
 
-Lamanor Launcher, Minecraft kurulumlarını ve oyun başlatmayı tek bir masaüstü uygulamasında yönetir. Güncel geliştirme hattı PATCH39 Lamanor Skin Network altyapısı, PATCH40 hesap/giriş deneyimi, PATCH35 shader çalışma zamanı ve launcher güncelleme sistemini kapsar. `0.1.2` paket sürümü kontrollü geçiş tabanıdır; Supabase/Vercel dağıtımı, Lamanor Microsoft OAuth yapılandırması, Paper Bridge derlemesi ve gerçek Windows/Minecraft kabul testleri tamamlanmadan Stable sürüm ilan edilmemelidir.
+Lamanor Launcher, Minecraft kurulumlarını ve oyun başlatmayı tek bir masaüstü uygulamasında yönetir. Güncel geliştirme hattı PATCH39 Lamanor Skin Network, PATCH35 shader çalışma zamanı ve launcher güncelleme sistemini kapsar. `0.1.2` paket sürümü kontrollü geçiş tabanıdır; Supabase/Vercel dağıtımı, Lamanor Microsoft OAuth yapılandırması, Paper Bridge derlemesi ve gerçek Windows/Minecraft kabul testleri tamamlanmadan Stable sürüm ilan edilmemelidir.
 
 > **Görsel tasarım kararı:** Mevcut Lamanor arayüzünün koyu orman/füme zemin, amber-altın vurgu, cam görünümlü paneller ve mevcut tipografi dili korunur. Yeni ekranlar ve özellikler bu tasarıma uyarlanır; ayrı bir görsel kimlik veya yeniden tasarım yapılmaz.
-
-## PATCH40 — Lamanor Skin Network hesap deneyimi
-
-- Lamanor hesap paneli Görünümler sayfasının en üstüne taşındı; artık skin listesinin/önizlemenin altında aranması gerekmiyor.
-- Giriş yap ve Hesap oluştur akışları sekmeli, tek bir e-posta/parola formunda birleştirildi.
-- Kayıtta görünen ad ve parola doğrulama alanları gösterilir; girişte yalnızca e-posta ve parola görünür.
-- Parola göster/gizle, Türkçe hata açıklamaları ve e-posta doğrulama yönlendirmesi eklendi.
-- Kullanıcı giriş yapmadan Bu Görünümü Kullan'a basarsa hesap paneli otomatik açılır. Seçtiği görünüm beklemede tutulur; giriş tamamlandığında aynı görünüm otomatik uygulanmaya devam eder.
-- Lamanor hesabı merkezi skin sahipliği ve farklı cihazlar arası eşitleme için gereklidir. Bu, Minecraft hesabından ayrı bir Lamanor hesabıdır. Giriş oturumu Electron safeStorage ile korunur; parola kaydedilmez.
-- PATCH40 değişiklik raporu: `docs/PATCH40_SKIN_ACCOUNT_UX_TR.md`.
 
 ## PATCH39 — Lamanor Skin Network (güncel skin mimarisi)
 

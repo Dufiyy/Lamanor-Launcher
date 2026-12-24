@@ -79,6 +79,7 @@ contextBridge.exposeInMainWorld("lanor", {
   skinNetwork: {
     status: () => ipcRenderer.invoke('lamanor-skin-network-status'),
     signup: (email, password, displayName) => ipcRenderer.invoke('lamanor-skin-network-signup', email, password, displayName),
+    resendSignupConfirmation: (email) => ipcRenderer.invoke('lamanor-skin-network-resend', email),
     login: (email, password) => ipcRenderer.invoke('lamanor-skin-network-login', email, password),
     logout: () => ipcRenderer.invoke('lamanor-skin-network-logout'),
     linkMinecraft: () => ipcRenderer.invoke('lamanor-skin-network-link-minecraft'),

@@ -69,7 +69,7 @@ const BAD_JVM_PREFIXES = [
 ];
 
 const LAUNCHER_VERSION = require("./package.json").version;
-const LAMANOR_BUILD_ID = `${LAUNCHER_VERSION}-patch40-skin-account-ux`; 
+const LAMANOR_BUILD_ID = `${LAUNCHER_VERSION}-patch39-lamanor-skin-network`; 
 const BRAND = "LamanorLauncher";
 const UA_HEADER = { "User-Agent": `Dufiyy/Lamanor-Launcher/${LAUNCHER_VERSION} (contact@lamanor.net)` };
 
@@ -5040,6 +5040,10 @@ ipcMain.handle('lamanor-skin-network-status', async () => {
 ipcMain.handle('lamanor-skin-network-signup', async (_event, email, password, displayName) => {
   try { return await lamanorSkinNetwork.signup(email, password, displayName); }
   catch (error) { log(`[LAMANOR-ACCOUNT] Kayıt başarısız: ${error.message}`); return { ok: false, error: error.message }; }
+});
+ipcMain.handle('lamanor-skin-network-resend', async (_event, email) => {
+  try { return await lamanorSkinNetwork.resendSignupConfirmation(email); }
+  catch (error) { log(`[LAMANOR-ACCOUNT] Doğrulama e-postası yeniden gönderilemedi: ${error.message}`); return { ok: false, error: error.message }; }
 });
 ipcMain.handle('lamanor-skin-network-login', async (_event, email, password) => {
   try { return await lamanorSkinNetwork.login(email, password); }

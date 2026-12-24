@@ -1877,66 +1877,39 @@ mark.ms-hl{background:rgba(242,182,50,.3);color:var(--ac2);border-radius:2px;pad
 @media(max-width:1050px){#v-skins .skin-row.skin-tile,#v-skins .sk-add-row{min-height:260px}#v-skins .skin-row .sk-model-canvas{height:166px;min-height:166px}}
 @media(max-width:700px){#v-skins .skin-row.skin-tile,#v-skins .sk-add-row{min-height:242px}#v-skins .skin-row .sk-model-canvas{height:148px;min-height:148px}}
 
-/* PATCH40 · Lamanor Skin Network account-first UX */
-#v-skins>.page{height:auto!important;min-height:100%;}
-#v-skins .skin-auth-panel{position:relative;display:grid;grid-template-columns:minmax(250px,.78fr) minmax(360px,1.22fr);gap:18px;margin:0 0 16px;padding:18px 20px;border:1px solid rgba(218,174,78,.28);border-radius:12px;background:linear-gradient(118deg,rgba(217,168,60,.105),rgba(19,27,22,.96) 43%,rgba(10,15,13,.98));box-shadow:0 14px 34px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.045);scroll-margin-top:18px;transition:border-color .2s,box-shadow .2s;}
-#v-skins .skin-auth-panel.needs-attention{border-color:rgba(242,182,50,.72);box-shadow:0 0 0 3px rgba(242,182,50,.09),0 14px 34px rgba(0,0,0,.24);}
-.skin-auth-intro{display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap;min-width:0;padding:4px 12px 4px 0;}
-.skin-auth-mark{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid rgba(217,168,60,.36);border-radius:11px;background:rgba(217,168,60,.105);color:var(--ac2);}
-.skin-auth-mark svg{width:23px;height:23px;}
-.skin-auth-intro-copy{min-width:0;flex:1;}
-.skin-auth-intro-copy h2{margin:5px 0 7px;color:#f5f1e7;font:800 clamp(17px,1.4vw,21px)/1.18 "Bricolage Grotesque",sans-serif;}
-.skin-auth-intro-copy>p{margin:0;color:#aeb9b0;font-size:11.5px;line-height:1.58;max-width:450px;}
-.skin-auth-benefits{display:flex;gap:7px 12px;flex-wrap:wrap;margin-top:13px;}
-.skin-auth-benefits span{display:inline-flex;align-items:center;gap:5px;color:#aab8ae;font-size:9.5px;}
-.skin-auth-benefits i{display:grid;place-items:center;width:14px;height:14px;border:1px solid rgba(93,201,139,.35);border-radius:50%;color:#84dca5;font-size:9px;font-style:normal;}
-.skin-auth-state{position:static;align-self:flex-start;flex:none;margin:2px 0 0 6px;padding:5px 8px;border:1px solid rgba(217,168,60,.27);border-radius:5px;background:rgba(0,0,0,.18);color:#e8c66e;font-size:8px;font-weight:850;letter-spacing:.09em;white-space:nowrap;}
-.skin-auth-state[data-state="connected"]{border-color:rgba(91,201,137,.35);background:rgba(57,148,93,.1);color:#8de0ae;}
-.skin-auth-state[data-state="error"]{border-color:rgba(238,112,102,.34);color:#ff9a91;}
-.skin-auth-content{min-width:0;}
-.skin-auth-form{padding:12px 13px;border:1px solid rgba(255,255,255,.075);border-radius:9px;background:rgba(0,0,0,.19);}
-.skin-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px;border:1px solid rgba(255,255,255,.07);border-radius:7px;background:rgba(0,0,0,.2);}
-.skin-auth-tab{min-height:34px;border:1px solid transparent;border-radius:5px;background:transparent;color:#9eaaa1;font:700 11px "Instrument Sans",sans-serif;cursor:pointer;transition:background .16s,border-color .16s,color .16s;}
-.skin-auth-tab:hover{color:#f5f1e7;background:rgba(255,255,255,.035);}
-.skin-auth-tab.active{border-color:rgba(217,168,60,.34);background:linear-gradient(180deg,rgba(217,168,60,.17),rgba(217,168,60,.075));color:#f2d38a;box-shadow:inset 0 1px 0 rgba(255,255,255,.045);}
-.skin-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 11px;}
-.skin-auth-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
-.skin-auth-field label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c4cec6;font-size:10px;font-weight:750;}
-.skin-auth-field label span,.skin-auth-field>small{color:#7f8c83;font-size:9px;font-weight:500;}
-.skin-auth-field .inp{width:100%;min-width:0;box-sizing:border-box;min-height:39px;padding:9px 11px;border:1px solid rgba(192,209,195,.15);border-radius:6px;background:rgba(5,10,8,.62);color:#f0f3ef;font:500 12px "Instrument Sans",sans-serif;outline:none;transition:border-color .15s,box-shadow .15s;}
-.skin-auth-field .inp:focus{border-color:rgba(217,168,60,.67);box-shadow:0 0 0 3px rgba(217,168,60,.09);}
-.skin-auth-field .inp::placeholder{color:#657269;}
-.skin-auth-password-wrap{position:relative;display:flex;align-items:center;}
-.skin-auth-password-wrap .inp{padding-right:65px;}
-.skin-auth-password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:27px;padding:3px 8px;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(255,255,255,.04);color:#b3beb6;font-size:9px;font-weight:750;cursor:pointer;}
-.skin-auth-password-toggle:hover{border-color:rgba(217,168,60,.4);color:#f0d28a;}
-.skin-auth-actions{display:flex;gap:8px;margin-top:12px;}
-.skin-auth-submit{width:100%;min-height:39px;justify-content:center;font-size:11px;}
-.skin-auth-foot{margin:9px 0 0;text-align:center;color:#89958d;font-size:9.5px;}
-.skin-auth-foot button{padding:0;border:0;background:transparent;color:#e7c46d;font-size:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
-.skin-auth-status{margin-top:10px;padding:9px 11px;border:1px solid rgba(255,255,255,.075);border-radius:6px;background:rgba(0,0,0,.17);color:#aab7ad;font-size:10px;line-height:1.5;overflow-wrap:anywhere;}
-.skin-auth-status[data-tone="success"]{border-color:rgba(83,192,128,.24);background:rgba(47,133,81,.08);color:#91dfaa;}
-.skin-auth-status[data-tone="error"]{border-color:rgba(234,104,96,.27);background:rgba(140,46,43,.09);color:#ffaaa2;}
-.skin-auth-status[data-tone="warning"]{border-color:rgba(217,168,60,.27);background:rgba(217,168,60,.07);color:#e9ca80;}
-.skin-auth-why{display:flex;gap:7px 12px;flex-wrap:wrap;margin-top:9px;color:#87948a;font-size:9px;line-height:1.48;}
-.skin-auth-why b{color:#b4c0b6;white-space:nowrap;}
-.skin-auth-connected{padding:12px;border:1px solid rgba(91,201,137,.22);border-radius:9px;background:rgba(35,105,65,.075);}
-.skin-auth-connected-top{display:flex;align-items:center;gap:10px;min-width:0;}
-.skin-auth-avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid rgba(91,201,137,.3);border-radius:10px;background:rgba(91,201,137,.1);color:#9be6b5;font:800 17px "Bricolage Grotesque",sans-serif;}
-.skin-auth-connected-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
-.skin-auth-connected-copy>span{color:#85dba4;font-size:8px;font-weight:850;letter-spacing:.12em;}
-.skin-auth-connected-copy>b{overflow:hidden;text-overflow:ellipsis;color:#f0f4ef;font-size:12px;}
-.skin-auth-connected-copy>small{color:#87968b;font-size:9px;}
-.skin-auth-connected-top>.mini{flex:none;}
-.skin-auth-minecraft{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:11px 12px;border:1px solid rgba(255,255,255,.075);border-radius:7px;background:rgba(0,0,0,.18);}
-.skin-auth-minecraft-copy{display:flex;flex-direction:column;gap:4px;min-width:0;}
-.skin-auth-minecraft-copy>b{color:#e9eee9;font-size:11px;}
-.skin-auth-minecraft-copy>p{margin:0;color:#9aa79e;font-size:9.5px;line-height:1.48;}
-.skin-auth-minecraft>.fb-send{flex:none;min-height:36px;padding:8px 12px;font-size:9.5px;}
-#lamanorAccountForm[hidden],#lamanorAccountConnectedPanel[hidden],#lamanorMinecraftLinkBox[hidden],#lamanorSignupOnly[hidden],#lamanorPasswordConfirmWrap[hidden],#lamanorSignInBtn[hidden],#lamanorSignUpBtn[hidden]{display:none!important;}
-@media(max-width:1050px){#v-skins .skin-auth-panel{grid-template-columns:1fr;gap:12px}.skin-auth-intro{padding-right:0}.skin-auth-intro-copy>p{max-width:none}}
-@media(max-width:620px){#v-skins .skin-auth-panel{padding:14px;border-radius:9px}.skin-auth-intro{padding-top:0}.skin-auth-state{margin-left:0}.skin-auth-fields{grid-template-columns:1fr}.skin-auth-minecraft{align-items:stretch;flex-direction:column}.skin-auth-minecraft>.fb-send{width:100%}.skin-auth-connected-top{flex-wrap:wrap}.skin-auth-connected-top>.mini{margin-left:auto}}
-
+/* PATCH33: resmî hesap skin kartı; mevcut Lamanor görsel diliyle uyumlu */
+.skin-account-box{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin-bottom:16px;border:1px solid rgba(112,190,154,.24);border-radius:12px;background:linear-gradient(120deg,rgba(52,132,99,.12),rgba(27,35,32,.5));}
+.skin-account-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:7px}
+.skin-account-copy>b{font-size:14px;color:var(--text,#f3f5f4);font-weight:750}
+.skin-account-copy>p{margin:0;color:var(--muted,#aab4ae);font-size:12px;line-height:1.55;max-width:760px}
+.skin-account-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}
+.skin-account-foot{display:block;color:var(--muted,#9aa69f);font-size:10px;line-height:1.5;margin-top:2px}
+@media(max-width:760px){.skin-account-box{align-items:flex-start;flex-direction:column}.skin-account-actions{justify-content:flex-start;width:100%}}
+ .skin-ygg-card{display:block;border-color:rgba(110,164,218,.25);background:linear-gradient(120deg,rgba(59,111,168,.12),rgba(25,31,40,.48))}
+ .skin-ygg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+ .skin-ygg-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+ .skin-ygg-field label{font-size:11px;color:var(--mut);font-weight:700}
+ .skin-ygg-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+ .skin-ygg-note{display:block;color:var(--mut);font-size:10.5px;line-height:1.5;margin-top:9px}
+ .skin-ygg-status{font-size:12px;color:var(--mut);margin-top:9px;line-height:1.5;white-space:pre-wrap}
+ .skin-ygg-status.bad{color:#ff8c82}
+ .skin-ygg-account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+ .skin-ygg-account-row .sel2{max-width:260px}
+ .skin-profile-choice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+ .skin-profile-choice .sel2{max-width:280px}
+ .ms-active-skin{display:flex;align-items:center;gap:10px;margin-top:9px;padding:8px 10px;border:1px solid var(--ln);background:rgba(0,0,0,.16);border-radius:10px;min-width:0}
+ .ms-active-skin img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;background:rgba(0,0,0,.25);border-radius:7px;flex:none}
+ .ms-active-skin span{font-size:11px;color:var(--mut);line-height:1.45;min-width:0;overflow-wrap:anywhere}
+ @media(max-width:760px){.skin-ygg-grid{grid-template-columns:1fr}.skin-ygg-account-row .sel2,.skin-profile-choice .sel2{max-width:none;width:100%}.ms-active-skin{width:100%}}
+#lamanorSkinNetworkBox .skin-ygg-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin-top:12px}
+#lamanorSkinNetworkBox .skin-ygg-field{min-width:0}
+#lamanorSkinNetworkBox .skin-ygg-field .inp{width:100%;box-sizing:border-box}
+#lamanorSkinNetworkBox .skin-ygg-actions{margin-top:10px}
+#lamanorSkinNetworkBox #lamanorMinecraftLinkBox{width:100%;box-sizing:border-box}
+#lamanorSkinNetworkBox #lamanorMinecraftLinkBox .skin-account-copy{min-width:0}
+#lamanorSkinNetworkBox .skin-ygg-account-row{width:100%;justify-content:space-between}
+#lamanorSkinNetworkBox .skin-ygg-status{white-space:pre-line}
+@media(max-width:760px){#lamanorSkinNetworkBox .skin-ygg-grid{grid-template-columns:1fr}}
 
 /* PATCH34 · Modrinth içerik türleri ve güvenli mod güncelleme merkezi */
 .ms-type-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
@@ -2147,79 +2120,6 @@ mark.ms-hl{background:rgba(242,182,50,.3);color:var(--ac2);border-radius:2px;pad
      <div class="sp"></div>
     </div>
 
-    <section class="skin-auth-panel" id="lamanorSkinNetworkBox" aria-labelledby="lamanorAuthTitle">
-     <div class="skin-auth-intro">
-      <div class="skin-auth-mark" aria-hidden="true">
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.7-2.9 8-7 10-4.1-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-      </div>
-      <div class="skin-auth-intro-copy">
-       <span class="skin-panel-kicker">LAMANOR IDENTITY · SKIN NETWORK</span>
-       <h2 id="lamanorAuthTitle">Görünümünü Lamanor hesabına bağla</h2>
-       <p>Skin'lerini hesabında sakla, diğer bilgisayarlarında kullan ve desteklenen sunucularda oyuncularla paylaş. Lamanor hesabın Minecraft hesabından ayrıdır; Minecraft parolan Lamanor'a gönderilmez.</p>
-       <div class="skin-auth-benefits"><span><i>✓</i> UUID'ye bağlı kayıt</span><span><i>✓</i> Bulut skin koleksiyonu</span><span><i>✓</i> Ely.by hesabı gerekmez</span></div>
-      </div>
-      <span class="skin-auth-state" id="lamanorAuthStateBadge" data-state="guest">GİRİŞ GEREKLİ</span>
-     </div>
-
-     <div class="skin-auth-content">
-      <form class="skin-auth-form" id="lamanorAccountForm" autocomplete="on">
-       <div class="skin-auth-tabs" role="tablist" aria-label="Lamanor hesap işlemi">
-        <button type="button" class="skin-auth-tab active" id="lamanorAuthModeLogin" role="tab" aria-selected="true">Giriş yap</button>
-        <button type="button" class="skin-auth-tab" id="lamanorAuthModeSignup" role="tab" aria-selected="false">Hesap oluştur</button>
-       </div>
-       <div class="skin-auth-fields" id="lamanorAccountFields">
-        <div class="skin-auth-field skin-auth-signup-only" id="lamanorSignupOnly" hidden>
-         <label for="lamanorDisplayName">Görünen ad <span>İsteğe bağlı</span></label>
-         <input class="inp" id="lamanorDisplayName" name="displayName" type="text" maxlength="40" autocomplete="nickname" placeholder="Örn. Dufiy">
-        </div>
-        <div class="skin-auth-field">
-         <label for="lamanorEmail">E-posta adresi</label>
-         <input class="inp" id="lamanorEmail" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="ornek@eposta.com" required>
-        </div>
-        <div class="skin-auth-field">
-         <label for="lamanorPassword">Parola</label>
-         <div class="skin-auth-password-wrap">
-          <input class="inp" id="lamanorPassword" name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="Lamanor parolan" required>
-          <button type="button" class="skin-auth-password-toggle" id="lamanorPasswordToggle" aria-label="Parolayı göster" aria-pressed="false">Göster</button>
-         </div>
-         <small id="lamanorPasswordHint">Lamanor hesabına giriş yapmak için parolanı yaz.</small>
-        </div>
-        <div class="skin-auth-field skin-auth-signup-only" id="lamanorPasswordConfirmWrap" hidden>
-         <label for="lamanorConfirmPassword">Parolayı doğrula</label>
-         <input class="inp" id="lamanorConfirmPassword" name="confirmPassword" type="password" maxlength="128" autocomplete="new-password" placeholder="Parolanı tekrar yaz">
-        </div>
-       </div>
-       <div class="skin-auth-actions" id="lamanorAccountActions">
-        <button type="submit" class="fb-send skin-auth-submit" id="lamanorSignInBtn">Lamanor hesabına giriş yap</button>
-        <button type="submit" class="fb-send skin-auth-submit" id="lamanorSignUpBtn" hidden>Ücretsiz hesap oluştur</button>
-       </div>
-       <p class="skin-auth-foot" id="lamanorAuthFoot">Lamanor hesabın yok mu? <button type="button" id="lamanorAuthSwitchToSignup">Ücretsiz hesap oluştur</button></p>
-      </form>
-
-      <div class="skin-auth-connected" id="lamanorAccountConnectedPanel" hidden>
-       <div class="skin-auth-connected-top" id="lamanorAccountConnectedRow">
-        <div class="skin-auth-avatar" aria-hidden="true">L</div>
-        <div class="skin-auth-connected-copy">
-         <span>OTURUM AÇIK</span>
-         <b id="lamanorAccountConnectedLabel">Lamanor hesabı</b>
-         <small>Skin Network hesabın bu cihazda güvenli şekilde hatırlanır.</small>
-        </div>
-        <button type="button" class="mini" id="lamanorSignOutBtn">Çıkış yap</button>
-       </div>
-       <div class="skin-auth-minecraft" id="lamanorMinecraftLinkBox" hidden>
-        <div class="skin-auth-minecraft-copy">
-         <span class="skin-panel-kicker">MINECRAFT JAVA · HESAP BAĞLANTISI</span>
-         <b id="lamanorMinecraftLinkTitle">Minecraft hesabın henüz bağlanmadı</b>
-         <p id="lamanorMinecraftLinkDescription">Minecraft hesabın güvenli Microsoft tarayıcı girişiyle doğrulanır. Minecraft parolan Lamanor'a gönderilmez.</p>
-        </div>
-        <button type="button" class="fb-send" id="lamanorLinkMinecraftBtn" disabled>Minecraft hesabını bağla</button>
-       </div>
-      </div>
-     </div>
-     <div class="skin-auth-status" id="lamanorSkinNetworkStatus" data-tone="info" role="status" aria-live="polite">Lamanor Skin Network bağlantısı kontrol ediliyor…</div>
-     <div class="skin-auth-why"><b>Neden Lamanor hesabı gerekiyor?</b><span>Merkezi skin ağı, seçtiğin görünümü doğru Minecraft UUID'sine güvenli şekilde bağlamak ve diğer Lamanor kullanıcılarıyla eşitlemek için bir Lamanor hesabı kullanır. Her oyuncu kendi hesabıyla giriş yapar; skin'ler birbirine karışmaz.</span></div>
-    </section>
-
     <div class="skins-layout">
      <div class="card skin-list-card">
       <div class="skin-list-head">
@@ -2262,6 +2162,39 @@ mark.ms-hl{background:rgba(242,182,50,.3);color:var(--ac2);border-radius:2px;pad
        <button type="button" class="fb-send" id="applySkinBtn">Bu Görünümü Kullan</button>
       </div>
       <div class="skin-engine-card" id="skinEngineCard">
+       <div class="skin-account-box" id="lamanorSkinNetworkBox">
+        <div class="skin-account-copy">
+         <span class="skin-panel-kicker">LAMANOR · MERKEZİ GÖRÜNÜM AĞI</span>
+         <b>Lamanor hesabınla görünümünü her yerde eşitle</b>
+         <p>Bir Lamanor hesabı oluştur, Minecraft Java hesabını bir kez bağla ve seçtiğin görünümü merkezi ağa yayınla. Ely.by veya LittleSkin hesabı açman gerekmez.</p>
+        </div>
+        <div class="skin-ygg-grid" id="lamanorAccountFields">
+         <div class="skin-ygg-field"><label for="lamanorDisplayName">Görünen ad</label><input class="inp" id="lamanorDisplayName" type="text" maxlength="40" autocomplete="nickname" placeholder="Lamanor oyuncu adı"></div>
+         <div class="skin-ygg-field"><label for="lamanorEmail">E-posta</label><input class="inp" id="lamanorEmail" type="email" maxlength="254" autocomplete="email" placeholder="ornek@eposta.com"></div>
+         <div class="skin-ygg-field"><label for="lamanorPassword">Parola</label><input class="inp" id="lamanorPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="En az 10 karakter"></div>
+        </div>
+        <div class="skin-ygg-actions" id="lamanorAccountActions">
+         <button type="button" class="fb-send" id="lamanorSignInBtn">Lamanor hesabına giriş yap</button>
+         <button type="button" class="mini" id="lamanorSignUpBtn">Yeni Lamanor hesabı oluştur</button>
+         <button type="button" class="mini" id="lamanorResendEmailBtn" hidden>Doğrulama e-postasını yeniden gönder</button>
+        </div>
+        <div class="skin-account-box" id="lamanorMinecraftLinkBox" style="margin:12px 0 0;padding:14px;background:rgba(15,20,18,.38)">
+         <div class="skin-account-copy">
+          <span class="skin-panel-kicker">MINECRAFT KİMLİĞİ · BİR KEZ BAĞLA</span>
+          <b id="lamanorMinecraftLinkTitle">Minecraft Java hesabın henüz bağlanmadı</b>
+          <p id="lamanorMinecraftLinkDescription">Minecraft hesabı güvenli Microsoft tarayıcı girişiyle doğrulanır; parolan Lamanor'a gönderilmez. Yalnızca hesabı bağlamak oyun giriş tercihini değiştirmez. Bir görünüm yayınladığında resmî Minecraft skin profilin güncellenir ve oyun aynı UUID ile açılır.</p>
+         </div>
+         <div class="skin-account-actions">
+          <button type="button" class="fb-send" id="lamanorLinkMinecraftBtn" disabled>Minecraft hesabını bağla</button>
+         </div>
+        </div>
+        <div class="skin-ygg-account-row" id="lamanorAccountConnectedRow" hidden>
+         <span id="lamanorAccountConnectedLabel"></span>
+         <button type="button" class="mini" id="lamanorSignOutBtn">Lamanor hesabından çıkış yap</button>
+        </div>
+        <div class="skin-ygg-status" id="lamanorSkinNetworkStatus" aria-live="polite">Lamanor Skin Network bağlantısı kontrol ediliyor…</div>
+        <small class="skin-ygg-note">Otomatik akış: Lamanor hesabını oluştur → Minecraft Java hesabını bir kez bağla → görünümü seç. Bu işlem seçtiğin PNG'yi Minecraft hesabının resmî skin profiline yükler; dolayısıyla görünüm diğer launcher'larda ve standart sunucularda da değişir. İlk bağlama sırasında güvenli Microsoft tarayıcı girişi gerekir. Skin yayınlandığında oyun aynı doğrulanmış Microsoft UUID'siyle başlatılır. Lamanor Paper Bridge, bağlı Paper sunucularında anlık profil yenilemesi sağlar. Ely.by kaydı veya Fabric zorunlu değildir.</small>
+       </div>
        <div class="skin-engine-head">
         <div><span class="skin-panel-kicker">LAMANOR SKIN NETWORK</span><b>Hesap ve sunucu görünürlük durumu</b></div>
         <span class="skin-engine-badge idle" id="skinEngineBadge">Kontrol edilmedi</span>
@@ -2273,7 +2206,7 @@ mark.ms-hl{background:rgba(242,182,50,.3);color:var(--ac2);border-radius:2px;pad
         <div class="skin-check pending"><i>•</i><span>Minecraft UUID</span><b>Kontrol bekliyor</b></div>
         <div class="skin-check pending"><i>•</i><span>Paper sunucu köprüsü</span><b>Kontrol bekliyor</b></div>
        </div>
-       <div class="skin-engine-note">Skin seçimi Lamanor hesabına ve doğrulanmış Minecraft UUID'sine kaydedilir. Bağlı Paper sunucuları görünümü Lamanor Skin Bridge ile diğer istemcilere iletir. Hesap ve bağlantı adımları yukarıdaki panelden yönetilir.</div>
+       <div class="skin-engine-note">Skin seçimi merkezi Lamanor hesabına ve doğrulanmış Minecraft UUID'sine kaydedilir. Paper sunucundaki Lamanor Skin Bridge görünümü bütün istemcilere iletir. Microsoft hesabının resmî profil skin'i de tek oyunculu ve diğer standart sunucular için ayrıca güncellenebilir. Vanilla profili otomatik olarak Fabric'e çevrilmez.</div>
        </div>
        <div class="skin-engine-actions">
         <button type="button" class="mini" id="skinDiagnosticBtn">Tanılamayı çalıştır</button>
@@ -5267,176 +5200,95 @@ window.refreshSkinEngineStatus=async function(){
   return {account:account,network:network};
  }catch(error){badge.className="skin-engine-badge error";badge.textContent="Denetim hatası";details.textContent=error.message||String(error);return null;}
 };
-var lamanorAuthMode="login";
-window.setLamanorAuthMode=function(mode,focus){
- lamanorAuthMode=mode==="signup"?"signup":"login";
- var loginTab=document.getElementById("lamanorAuthModeLogin");
- var signupTab=document.getElementById("lamanorAuthModeSignup");
- var signupOnly=document.getElementById("lamanorSignupOnly");
- var confirmWrap=document.getElementById("lamanorPasswordConfirmWrap");
- var signIn=document.getElementById("lamanorSignInBtn");
- var signUp=document.getElementById("lamanorSignUpBtn");
- var password=document.getElementById("lamanorPassword");
- var hint=document.getElementById("lamanorPasswordHint");
- var switchText=document.getElementById("lamanorAuthSwitchToSignup");
- var loginMode=lamanorAuthMode==="login";
- if(loginTab){loginTab.classList.toggle("active",loginMode);loginTab.setAttribute("aria-selected",loginMode?"true":"false");}
- if(signupTab){signupTab.classList.toggle("active",!loginMode);signupTab.setAttribute("aria-selected",loginMode?"false":"true");}
- if(signupOnly)signupOnly.hidden=loginMode;
- if(confirmWrap)confirmWrap.hidden=loginMode;
- if(signIn)signIn.hidden=!loginMode;
- if(signUp)signUp.hidden=loginMode;
- if(password){password.autocomplete=loginMode?"current-password":"new-password";password.placeholder=loginMode?"Lamanor parolan":"En az 10 karakter";}
- if(hint)hint.textContent=loginMode?"Lamanor hesabına giriş yapmak için parolanı yaz.":"En az 10 karakter kullan. Parolan başka hesaplarında kullandığın paroladan farklı olsun.";
- if(switchText)switchText.textContent=loginMode?"Ücretsiz hesap oluştur":"Zaten hesabın var mı? Giriş yap";
- var confirm=document.getElementById("lamanorConfirmPassword");
- if(loginMode&&confirm)confirm.value="";
- if(focus){var email=document.getElementById("lamanorEmail");if(email)window.setTimeout(function(){email.focus();},80);}
-};
-window.openLamanorAccountPanel=function(mode){
- window.setLamanorAuthMode(mode||"login",false);
- var panel=document.getElementById("lamanorSkinNetworkBox");
- if(panel){panel.classList.add("needs-attention");panel.scrollIntoView({behavior:"smooth",block:"start"});window.setTimeout(function(){panel.classList.remove("needs-attention");},2400);}
- var email=document.getElementById("lamanorEmail");
- if(email)window.setTimeout(function(){email.focus({preventScroll:true});},320);
- var statusEl=document.getElementById("lamanorSkinNetworkStatus");
- if(statusEl){statusEl.dataset.tone="warning";statusEl.textContent="Seçtiğin görünümü Lamanor ağına yayınlamak için hesabına giriş yap. Giriş tamamlanınca işlem otomatik devam edecek.";}
-};
 window.refreshLamanorSkinNetwork=async function(force){
  var statusEl=document.getElementById("lamanorSkinNetworkStatus");
- var authForm=document.getElementById("lamanorAccountForm");
- var connectedPanel=document.getElementById("lamanorAccountConnectedPanel");
+ var fields=document.getElementById("lamanorAccountFields");
+ var actions=document.getElementById("lamanorAccountActions");
  var connectedRow=document.getElementById("lamanorAccountConnectedRow");
  var connectedLabel=document.getElementById("lamanorAccountConnectedLabel");
- var minecraftBox=document.getElementById("lamanorMinecraftLinkBox");
  var linkButton=document.getElementById("lamanorLinkMinecraftBtn");
  var linkTitle=document.getElementById("lamanorMinecraftLinkTitle");
  var linkDescription=document.getElementById("lamanorMinecraftLinkDescription");
- var stateBadge=document.getElementById("lamanorAuthStateBadge");
- if(!window.lanor||!window.lanor.skinNetwork){if(statusEl){statusEl.dataset.tone="error";statusEl.textContent="Lamanor Skin Network bağlantısı kullanılamıyor. Launcher'ı yeniden başlat.";}return null;}
+ if(!window.lanor||!window.lanor.skinNetwork){if(statusEl)statusEl.textContent="Lamanor Skin Network köprüsü bulunamadı.";return null;}
  try{
   var state=await window.lanor.skinNetwork.status();
   window.__lamanorSkinNetworkState=state;
-  var connected=!!(state&&state.ok===true&&state.connected===true);
-  var linked=Array.isArray(state&&state.minecraftAccounts)?state.minecraftAccounts:[];
-  if(authForm)authForm.hidden=connected;
-  if(connectedPanel)connectedPanel.hidden=!connected;
+  var connected=state&&state.connected===true;
+  if(fields)fields.hidden=connected;
+  if(actions)actions.hidden=connected;
   if(connectedRow)connectedRow.hidden=!connected;
-  if(minecraftBox)minecraftBox.hidden=!connected;
-  if(stateBadge){stateBadge.dataset.state=connected?"connected":state&&state.error?"error":"guest";stateBadge.textContent=connected?"HESAP BAĞLI":state&&state.error?"BAĞLANTI HATASI":"GİRİŞ GEREKLİ";}
   if(connectedLabel)connectedLabel.textContent=(state.account&&state.account.email||"Lamanor oyuncusu")+" · Bağlı";
+  var linked=Array.isArray(state&&state.minecraftAccounts)?state.minecraftAccounts:[];
   if(linked.length){
    var current=linked[0];
    if(linkTitle)linkTitle.textContent="Minecraft hesabı bağlı: "+current.username;
-   if(linkDescription)linkDescription.textContent="UUID: "+current.minecraft_uuid+" · Doğrulanma: "+(current.verified_at?new Date(current.verified_at).toLocaleDateString("tr-TR"):"tamamlandı")+". Skin seçimlerin bu Minecraft kimliğine kaydedilir.";
-   if(linkButton){linkButton.textContent="Minecraft hesabını yenile";linkButton.disabled=false;}
+   if(linkDescription)linkDescription.textContent="UUID: "+current.minecraft_uuid+" · Doğrulanma: "+(current.verified_at?new Date(current.verified_at).toLocaleDateString("tr-TR"):"tamamlandı")+". Skin seçimlerin bu hesaba ait UUID ile saklanır.";
+   if(linkButton){linkButton.textContent="Minecraft hesabını yenile";linkButton.disabled=!connected;}
   }else{
    if(linkTitle)linkTitle.textContent="Minecraft Java hesabın henüz bağlanmadı";
-   if(linkDescription)linkDescription.textContent="Bir kez güvenli Microsoft girişi yap. Minecraft parolan Lamanor'a gönderilmez; yalnızca doğrulanmış UUID bağlanır.";
-   if(linkButton){linkButton.textContent="Minecraft hesabını güvenli bağla";linkButton.disabled=false;}
+   if(linkDescription)linkDescription.textContent="Bir kez bağlandığında Lamanor bu hesabın UUID'sini doğrular. Seçtiğin skin aynı UUID'ye yayınlanır; hesap türü/oyun giriş tercihin otomatik değiştirilmez.";
+   if(linkButton){linkButton.textContent="Minecraft hesabını güvenli bağla";linkButton.disabled=!connected;}
   }
   if(statusEl){
-   if(!state||state.ok!==true){statusEl.dataset.tone="error";statusEl.textContent=(state&&state.error)||"Lamanor Skin Network şu anda yanıt vermiyor. API adresini ve Vercel dağıtımını kontrol et.";}
-   else if(!connected){statusEl.dataset.tone="info";statusEl.textContent="Görünümü yayınlamak için Lamanor hesabına giriş yap. İlk kez kullanıyorsan Hesap oluştur sekmesinden ücretsiz hesabını açabilirsin.";}
-   else if(!linked.length){statusEl.dataset.tone="warning";statusEl.textContent="Lamanor hesabın hazır. Bir sonraki adımda Minecraft Java hesabını bir kez bağlayacağız; sonra görünüm seçimi tek tıkla devam edecek.";}
-   else{statusEl.dataset.tone="success";statusEl.textContent="Lamanor hesabın ve Minecraft kimliğin hazır. Artık bir görünüm seçip Bu Görünümü Kullan düğmesine basabilirsin.";}
+   if(!state||state.ok!==true)statusEl.textContent=(state&&state.error)||"Lamanor Skin Network şu anda hazır değil.";
+   else if(!connected)statusEl.textContent="Lamanor hesabına giriş yap veya yeni hesap oluştur. Skin dosyaları ve hesap jetonları güvenli şekilde yönetilir.";
+   else if(!linked.length)statusEl.textContent="Lamanor hesabın bağlı. Şimdi Minecraft Java hesabını bir kez bağla; ardından Görünümler'den seçtiğin her skin otomatik yayınlanacak.";
+   else statusEl.textContent="Lamanor hesabı hazır · "+linked.length+" Minecraft hesabı bağlı · Merkezi skin ağı aktif.";
   }
   return state;
- }catch(error){if(statusEl){statusEl.dataset.tone="error";statusEl.textContent=error.message||String(error);}if(stateBadge){stateBadge.dataset.state="error";stateBadge.textContent="BAĞLANTI HATASI";}return null;}
+ }catch(error){if(statusEl)statusEl.textContent=error.message||String(error);return null;}
 };
 (function bindLamanorSkinNetworkUI(){
- var form=document.getElementById("lamanorAccountForm");
  var signIn=document.getElementById("lamanorSignInBtn");
  var signUp=document.getElementById("lamanorSignUpBtn");
  var signOut=document.getElementById("lamanorSignOutBtn");
+ var resend=document.getElementById("lamanorResendEmailBtn");
  var link=document.getElementById("lamanorLinkMinecraftBtn");
  var statusEl=document.getElementById("lamanorSkinNetworkStatus");
- var password=document.getElementById("lamanorPassword");
- var confirmPassword=document.getElementById("lamanorConfirmPassword");
- var passwordToggle=document.getElementById("lamanorPasswordToggle");
- var modeLogin=document.getElementById("lamanorAuthModeLogin");
- var modeSignup=document.getElementById("lamanorAuthModeSignup");
- var switchToSignup=document.getElementById("lamanorAuthSwitchToSignup");
- function message(value,tone){if(statusEl){statusEl.textContent=String(value||"");statusEl.dataset.tone=tone||"info";}}
+ function message(value){if(statusEl)statusEl.textContent=String(value||"");}
  function setBusy(button,busy,label){if(!button)return;button.disabled=!!busy;if(busy){button.dataset.previousLabel=button.textContent;button.textContent=label||"İşleniyor…";}else if(button.dataset.previousLabel){button.textContent=button.dataset.previousLabel;delete button.dataset.previousLabel;}}
- function friendlyAuthError(error,mode){
-  var text=String(error&&error.message||error||"");var lower=text.toLowerCase();
-  if(lower.includes("invalid login credentials"))return "E-posta veya parola hatalı. Bilgilerini kontrol et ya da Hesap oluştur sekmesinden yeni hesap aç.";
-  if(lower.includes("email not confirmed")||lower.includes("email_not_confirmed"))return "E-posta adresin henüz doğrulanmamış. Gelen kutundaki Supabase doğrulama e-postasını aç, bağlantıyı onayla ve yeniden giriş yap.";
-  if(lower.includes("user already registered")||lower.includes("already been registered"))return "Bu e-posta ile zaten bir Lamanor hesabı var. Giriş yap sekmesini kullan.";
-  if(lower.includes("password should be at least")||lower.includes("password is too short"))return "Parolan en az 10 karakter olmalı.";
-  if(lower.includes("invalid email"))return "Geçerli bir e-posta adresi yaz.";
-  if(lower.includes("too many requests")||lower.includes("rate limit"))return "Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene.";
-  if(lower.includes("fetch failed")||lower.includes("networkerror")||lower.includes("failed to fetch"))return "Lamanor sunucusuna ulaşılamadı. İnternet bağlantını ve Vercel API adresini kontrol et.";
-  return text|| (mode==="signup"?"Lamanor hesabı oluşturulamadı.":"Lamanor hesabına giriş yapılamadı.");
- }
- async function finishAuthentication(){
-  await window.refreshLamanorSkinNetwork(true);
-  if(window.loadSkinLibrary)await window.loadSkinLibrary();
-  var pending=window.__lamanorPendingSkin;
-  if(pending){
-   var pendingIndex=SK.findIndex(function(item){return pending.sha256?item.sha256===pending.sha256:item.name===pending.name;});
-   window.__lamanorPendingSkin=null;
-   if(pendingIndex>=0){message("Giriş başarılı. Az önce seçtiğin görünüm otomatik uygulanmaya devam ediyor…","success");window.setTimeout(function(){window.applySkinToMinecraft(pendingIndex);},450);}
-  }
- }
- if(modeLogin)modeLogin.addEventListener("click",function(){window.setLamanorAuthMode("login");});
- if(modeSignup)modeSignup.addEventListener("click",function(){window.setLamanorAuthMode("signup");});
- if(switchToSignup)switchToSignup.addEventListener("click",function(){window.setLamanorAuthMode(lamanorAuthMode==="login"?"signup":"login",true);});
- if(passwordToggle)passwordToggle.addEventListener("click",function(){
-  var show=password&&password.type==="password";
-  if(password)password.type=show?"text":"password";
-  if(confirmPassword)confirmPassword.type=show?"text":"password";
-  passwordToggle.textContent=show?"Gizle":"Göster";
-  passwordToggle.setAttribute("aria-label",show?"Parolayı gizle":"Parolayı göster");
-  passwordToggle.setAttribute("aria-pressed",show?"true":"false");
- });
- if(form)form.addEventListener("submit",async function(event){
-  event.preventDefault();
-  var email=document.getElementById("lamanorEmail");
-  var display=document.getElementById("lamanorDisplayName");
-  var mode=lamanorAuthMode;
-  var activeButton=mode==="signup"?signUp:signIn;
-  var emailValue=String(email&&email.value||"").trim().toLowerCase();
-  var passwordValue=String(password&&password.value||"");
-  if(!emailValue||!email||!email.checkValidity()){message("Geçerli bir e-posta adresi yaz.","error");if(email)email.focus();return;}
-  if(!passwordValue){message("Parola alanını doldur.","error");if(password)password.focus();return;}
-  if(mode==="signup"){
-   if(passwordValue.length<10){message("Parolan en az 10 karakter olmalı.","error");if(password)password.focus();return;}
-   if(passwordValue!==String(confirmPassword&&confirmPassword.value||"")){message("Parola ve parola doğrulama alanları eşleşmiyor.","error");if(confirmPassword)confirmPassword.focus();return;}
-  }
-  setBusy(activeButton,true,mode==="signup"?"Hesap oluşturuluyor…":"Giriş yapılıyor…");
-  message(mode==="signup"?"Lamanor hesabın güvenli şekilde oluşturuluyor…":"Lamanor hesabına bağlanılıyor…","info");
+ if(signUp)signUp.addEventListener("click",async function(){
+  var email=document.getElementById("lamanorEmail");var password=document.getElementById("lamanorPassword");var display=document.getElementById("lamanorDisplayName");
+  setBusy(signUp,true,"Hesap oluşturuluyor…");
   try{
-   if(mode==="signup"){
-    var result=await window.lanor.skinNetwork.signup(emailValue,passwordValue,String(display&&display.value||""));
-    if(password)password.value="";if(confirmPassword)confirmPassword.value="";
-    if(result&&result.ok){
-     if(result.needsEmailVerification){
-      window.setLamanorAuthMode("login");
-      message("Hesabın oluşturuldu. Şimdi e-posta kutuna Supabase doğrulama bağlantısı gelecek. Bağlantıyı onayladıktan sonra bu ekrandan giriş yap. Seçtiğin görünüm beklemede kalacak.","success");
-      toast("Lamanor hesabı oluşturuldu. E-posta doğrulaması gerekli.");
-     }else{
-      message("Lamanor hesabın oluşturuldu ve giriş yapıldı. Şimdi Minecraft hesabın otomatik bağlanacak.","success");
-      toast("Lamanor hesabın oluşturuldu.");
-      await finishAuthentication();
-     }
-    }else throw new Error(result&&result.error||"Lamanor hesabı oluşturulamadı.");
-   }else{
-    var loginResult=await window.lanor.skinNetwork.login(emailValue,passwordValue);
-    if(password)password.value="";if(confirmPassword)confirmPassword.value="";
-    if(!loginResult||loginResult.ok!==true)throw new Error(loginResult&&loginResult.error||"Lamanor hesabına giriş yapılamadı.");
-    message("Giriş başarılı. Lamanor hesabın ve skin koleksiyonun yükleniyor…","success");
-    toast("Lamanor hesabına giriş yapıldı.");
-    await finishAuthentication();
+   var signupEmail=String(email&&email.value||"").trim();
+   var result=await window.lanor.skinNetwork.signup(signupEmail,password&&password.value,display&&display.value);
+   if(password)password.value="";
+   if(result&&result.ok){
+    if(resend){resend.hidden=!result.needsEmailVerification;resend.dataset.email=signupEmail;}
+    await window.refreshLamanorSkinNetwork(true);
+    if(result.needsEmailVerification){message("Hesabın oluşturuldu. "+signupEmail+" adresine doğrulama e-postası gönderdik. E-postadaki Lamanor bağlantısını aç; sonra buraya dönüp giriş yap. Link gelmediyse aşağıdaki yeniden gönder düğmesini kullan.");toast("E-posta doğrulaması gönderildi.");}
+    else{message("Lamanor hesabı oluşturuldu ve giriş yapıldı.");toast("Lamanor hesabın oluşturuldu.");}
    }
-  }catch(error){if(password)password.value="";if(confirmPassword)confirmPassword.value="";var friendly=friendlyAuthError(error,mode);message(friendly,"error");toast(mode==="signup"?"Lamanor hesabı oluşturulamadı: "+friendly:"Lamanor girişi başarısız: "+friendly);}
-  finally{setBusy(activeButton,false);}
+   else throw new Error(result&&result.error||"Lamanor hesabı oluşturulamadı.");
+  }catch(error){message(error.message||String(error));toast("Lamanor kaydı başarısız: "+(error.message||error));}
+  finally{setBusy(signUp,false);}
+ });
+ if(signIn)signIn.addEventListener("click",async function(){
+  var email=document.getElementById("lamanorEmail");var password=document.getElementById("lamanorPassword");
+  setBusy(signIn,true,"Giriş yapılıyor…");
+  try{
+   var result=await window.lanor.skinNetwork.login(email&&email.value,password&&password.value);
+   if(password)password.value="";
+   if(!result||result.ok!==true)throw new Error(result&&result.error||"Lamanor hesabına giriş yapılamadı.");
+   if(resend)resend.hidden=true;
+   message("Lamanor hesabına giriş yapıldı. Minecraft hesabını bir kez bağla.");toast("Lamanor hesabına giriş yapıldı.");await window.refreshLamanorSkinNetwork(true);
+  }catch(error){if(password)password.value="";message(error.message||String(error));toast("Lamanor girişi başarısız: "+(error.message||error));}
+  finally{setBusy(signIn,false);}
+ });
+ if(resend)resend.addEventListener("click",async function(){
+  var email=document.getElementById("lamanorEmail");
+  var target=String(email&&email.value||resend.dataset.email||"").trim();
+  if(!target){message("Önce kayıt sırasında kullandığın e-posta adresini gir.");if(email)email.focus();return;}
+  setBusy(resend,true,"E-posta gönderiliyor…");
+  try{var result=await window.lanor.skinNetwork.resendSignupConfirmation(target);if(!result||result.ok!==true)throw new Error(result&&result.error||"Doğrulama e-postası gönderilemedi.");message("Doğrulama e-postasını yeniden gönderdik. Gelen kutusu ve spam klasörünü kontrol et.");toast("Doğrulama e-postası yeniden gönderildi.");}
+  catch(error){message(error.message||String(error));toast("E-posta gönderilemedi: "+(error.message||error));}
+  finally{setBusy(resend,false);}
  });
  if(signOut)signOut.addEventListener("click",async function(){
   setBusy(signOut,true,"Çıkış yapılıyor…");
-  try{await window.lanor.skinNetwork.logout();message("Lamanor hesabından çıkış yapıldı. Yerel skin dosyaların silinmedi.","success");await window.refreshLamanorSkinNetwork(true);}
-  catch(error){message(error.message||String(error),"error");}
+  try{await window.lanor.skinNetwork.logout();message("Lamanor hesabından çıkış yapıldı. Bilgisayardaki yerel skin dosyaları silinmedi.");await window.refreshLamanorSkinNetwork(true);}
+  catch(error){message(error.message||String(error));}
   finally{setBusy(signOut,false);}
  });
  if(link)link.addEventListener("click",async function(){
@@ -5444,14 +5296,11 @@ window.refreshLamanorSkinNetwork=async function(force){
   try{
    var result=await window.lanor.skinNetwork.linkMinecraft();
    if(!result||result.ok!==true)throw new Error(result&&result.error||"Minecraft hesabı bağlanamadı.");
-   message("Minecraft hesabı doğrulandı: "+(result.minecraftAccount&&result.minecraftAccount.username||"Minecraft Java"),"success");
-   toast("Minecraft hesabın Lamanor'a bağlandı.");await window.refreshLamanorSkinNetwork(true);
-   var pending=window.__lamanorPendingSkin;
-   if(pending){var pendingIndex=SK.findIndex(function(item){return pending.sha256?item.sha256===pending.sha256:item.name===pending.name;});window.__lamanorPendingSkin=null;if(pendingIndex>=0)window.setTimeout(function(){window.applySkinToMinecraft(pendingIndex);},350);}
-  }catch(error){message(friendlyAuthError(error,"login"),"error");toast("Minecraft hesabı bağlanamadı: "+(error.message||error));}
+   message("Minecraft hesabı doğrulandı ve Lamanor hesabına bağlandı: "+(result.minecraftAccount&&result.minecraftAccount.username||"Minecraft Java"));
+   toast("Minecraft hesabı Lamanor Skin Network'e bağlandı.");await window.refreshLamanorSkinNetwork(true);
+  }catch(error){message(error.message||String(error));toast("Minecraft hesabı bağlanamadı: "+(error.message||error));}
   finally{setBusy(link,false);await window.refreshLamanorSkinNetwork(true);}
  });
- window.setLamanorAuthMode("login");
  if(window.lanor&&window.lanor.skinNetwork)window.refreshLamanorSkinNetwork(false);
 })();
 
@@ -5472,11 +5321,7 @@ window.applySkinToMinecraft=async function(index){
   if(!selectedPng)throw new Error("Seçili model için PNG verisi oluşturulamadı.");
   var netState=await window.lanor.skinNetwork.status();
   if(!netState||netState.ok!==true||netState.connected!==true){
-   window.__lamanorPendingSkin={name:String(item.name||""),sha256:String(item.sha256||"")};
-   if(window.openLamanorAccountPanel)window.openLamanorAccountPanel("login");
-   else{var panel=document.getElementById("lamanorSkinNetworkBox");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});}
-   toast("Önce Lamanor hesabına giriş yap. Giriş tamamlanınca seçtiğin görünüm otomatik uygulanacak.");
-   return false;
+   throw new Error("Önce Görünümler bölümündeki Lamanor hesabına giriş yap veya yeni hesap oluştur.");
   }
   if(!Array.isArray(netState.minecraftAccounts)||!netState.minecraftAccounts.length){
    status("Minecraft hesabı bağlanıyor","Lamanor hesabın hazır. Minecraft Java hesabı güvenli biçimde doğrulanıyor; yalnızca görünümü yayınladıktan sonra aynı UUID ile Microsoft oyun oturumu seçilecek.");

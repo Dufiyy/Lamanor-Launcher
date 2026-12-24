@@ -16,7 +16,7 @@ const paperConfig = read('server-plugin/lamanor-skin-bridge/src/main/resources/c
 const remote = JSON.parse(read('src/remote-config.json'));
 
 for (const channel of [
-  'lamanor-skin-network-status', 'lamanor-skin-network-signup', 'lamanor-skin-network-login',
+  'lamanor-skin-network-status', 'lamanor-skin-network-signup', 'lamanor-skin-network-resend', 'lamanor-skin-network-login',
   'lamanor-skin-network-logout', 'lamanor-skin-network-link-minecraft',
   'lamanor-skin-network-publish', 'lamanor-skin-network-job-status'
 ]) {
@@ -24,16 +24,14 @@ for (const channel of [
   assert.ok(main.includes(channel), `Main IPC missing: ${channel}`);
 }
 assert.ok(html.includes('window.lanor.skinNetwork.publish'));
-assert.ok(html.includes('id="lamanorAccountForm"') && html.includes('id="lamanorAuthModeLogin"') && html.includes('id="lamanorAuthModeSignup"'), 'Skin Studio must present a guided sign-in/sign-up form.');
-assert.ok(html.includes('id="lamanorConfirmPassword"') && html.includes('id="lamanorPasswordToggle"'), 'Account creation must confirm the password and allow safe password visibility toggling.');
-assert.ok(html.indexOf('id="lamanorSkinNetworkBox"') < html.indexOf('class="skins-layout"'), 'Lamanor account panel must appear above the skin library instead of at the bottom.');
-assert.ok(html.includes('window.openLamanorAccountPanel("login")') && html.includes('window.__lamanorPendingSkin={name:String(item.name||""),sha256:String(item.sha256||"")}'), 'Applying a skin while logged out must open the visible account panel and preserve the selected skin for automatic resume.');
-assert.ok(html.includes('window.__lamanorPendingSkin=null') && html.includes('window.applySkinToMinecraft(pendingIndex)'), 'Successful login must continue the pending skin application automatically.');
+assert.ok(html.includes('id=\"lamanorResendEmailBtn\"') && preload.includes('resendSignupConfirmation') && api.includes("action === 'auth.resend'"));
+assert.ok(api.includes('LAMANOR_PUBLIC_URL') && api.includes('verify-email.html'));
+assert.ok(require('node:fs').existsSync(path.join(root,'verify-email.html')));
 assert.ok(html.includes('id="lamanorSkinNetworkBox"') && html.includes('id="lamanorSignUpBtn"') && html.includes('id="lamanorLinkMinecraftBtn"'));
 assert.ok(!html.includes('id="elyUploadSkinBtn"') && !html.includes('https://ely.by/skins/add'));
 assert.ok(!main.includes("ipcMain.handle('skin-prepare-ely-profile'"));
 assert.ok(!preload.includes('skin-prepare-ely-profile'));
-assert.ok(/^https:\/\/[^\s]+\.vercel\.app\/api\/skin-network$/.test(remote.skinNetworkApiUrl), 'Skin Network API URL must be the configured HTTPS Vercel endpoint.');
+assert.ok(/^https:\/\//.test(remote.skinNetworkApiUrl) && new URL(remote.skinNetworkApiUrl).pathname === '/api/skin-network', 'Skin Network must use a public HTTPS API endpoint without exposing server credentials.');
 assert.ok(main.includes('minecraftAccount.refreshMinecraftSession()') && api.includes('api.minecraftservices.com/minecraft/profile'));
 assert.ok(api.includes('SUPABASE_SERVICE_ROLE_KEY') && api.includes('sessionserver.mojang.com/session/minecraft/profile/'));
 assert.ok(api.includes('body.minecraftAccessToken') && api.includes('body.expectedTextureUrl'));

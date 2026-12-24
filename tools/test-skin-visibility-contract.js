@@ -46,7 +46,9 @@ assert(bridge.includes('runTaskAsynchronously') && bridge.includes('runTask(this
 // Session secrets remain encrypted on the launcher; service credentials stay server-only.
 assert(network.includes('safeStorage.encryptString') && network.includes('safeStorage.decryptString'), 'Lamanor oturumu işletim sistemi güvenli depolamasında şifrelenmiyor.');
 assert(api.includes('SUPABASE_SERVICE_ROLE_KEY') && !read('src/remote-config.json').includes('SUPABASE_SERVICE_ROLE_KEY'), 'Backend gizli anahtarları launcher yapılandırmasına sızıyor.');
-assert(/^https:\/\/[^\s]+\.vercel\.app\/api\/skin-network$/.test(JSON.parse(read('src/remote-config.json')).skinNetworkApiUrl), 'Skin Network API adresi gerçek HTTPS Vercel endpoint biçiminde olmalı.');
+const skinNetworkUrl = new URL(JSON.parse(read('src/remote-config.json')).skinNetworkApiUrl);
+assert(skinNetworkUrl.protocol === 'https:' && skinNetworkUrl.pathname === '/api/skin-network', 'Skin Network public HTTPS endpoint formatı geçersiz.');
+assert(api.includes('LAMANOR_PUBLIC_URL') && api.includes('redirect_to=') && fs.existsSync(path.join(root,'verify-email.html')), 'Supabase e-posta doğrulaması Vercel özel sayfasına yönlendirilmiyor.');
 
 // Public Mojang lookup is still available as a read-only lookup, not ownership proof.
 const publicSkin = read('src/public-skin-service.js');

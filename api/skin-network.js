@@ -59,11 +59,58 @@ async function supabaseAuth(env, path, body, accessToken = '') {
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   const { response, data } = await fetchJson(`${env.supabaseUrl}/auth/v1/${path}`, { method: 'POST', headers, body: JSON.stringify(body || {}) });
   if (!response.ok) {
-    const error = new Error(String(data.msg || data.message || data.error_description || data.error || 'Lamanor hesap işlemi başarısız.').slice(0, 240));
+    const rawMessage = String(data.msg || data.message || data.error_description || data.error || 'Lamanor hesap işlemi başarısız.').slice(0, 240);
+    const normalizedMessage = /email not confirmed|email_not_confirmed|not confirmed/i.test(rawMessage)
+      ? 'E-posta adresin henüz doğrulanmadı. Gelen Lamanor doğrulama bağlantısını aç veya doğrulama e-postasını yeniden gönder.'
+      : rawMessage;
+    const error = new Error(normalizedMessage);
     error.status = response.status;
+    error.code = /email not confirmed|email_not_confirmed|not confirmed/i.test(rawMessage) ? 'AUTH_EMAIL_NOT_CONFIRMED' : String(data.code || data.error_code || '');
     throw error;
   }
   return data;
+}
+
+
+function getAuthEmailRedirectUrl() {
+  const configured = String(process.env.LAMANOR_PUBLIC_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  if (!configured) {
+    const error = new Error('E-posta doğrulama adresi yapılandırılmamış. Vercel Environment Variables bölümüne LAMANOR_PUBLIC_URL=https://<vercel-domain> ekle ve yeniden deploy et.');
+    error.status = 503;
+    error.code = 'LAMANOR_EMAIL_REDIRECT_NOT_CONFIGURED';
+    throw error;
+  }
+  let url;
+  try { url = new URL(/^https:\/\//i.test(configured) ? configured : `https://${configured}`); }
+  catch (_) { throw new Error('LAMANOR_PUBLIC_URL geçerli bir HTTPS adresi değil.'); }
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || (url.pathname && url.pathname !== '/')) {
+    throw new Error('LAMANOR_PUBLIC_URL yalnızca HTTPS kök adresi olmalı; path, query veya kullanıcı bilgisi içeremez.');
+  }
+  return `${url.origin}/verify-email.html`;
+}
+
+function makeClientSession(data, fallbackEmail = '', fallbackDisplayName = '', fallbackRefreshToken = '') {
+  const accessToken = String(data?.access_token || data?.accessToken || '').trim();
+  const refreshToken = String(data?.refresh_token || data?.refreshToken || fallbackRefreshToken || '').trim();
+  if (!accessToken && !refreshToken) return null;
+  if (accessToken.length < 16 || accessToken.length > 8192 || refreshToken.length < 16 || refreshToken.length > 8192) {
+    const error = new Error(`Supabase Auth eksik oturum döndürdü (access_token: ${accessToken ? 'var' : 'yok'}, refresh_token: ${refreshToken ? 'var' : 'yok'}). E-posta doğrulaması açıksa kayıt yanıtında oturum dönmemesi normaldir; kullanıcı e-postasını doğruladıktan sonra giriş yapmalıdır.`);
+    error.status = 502;
+    error.code = 'AUTH_SESSION_INCOMPLETE';
+    throw error;
+  }
+  const user = data?.user || {};
+  const metadata = user.user_metadata || user.userMetadata || {};
+  return {
+    accessToken,
+    refreshToken,
+    expiresIn: Number(data?.expires_in || data?.expiresIn) || 3600,
+    user: {
+      id: String(user.id || '').slice(0, 64),
+      email: String(user.email || fallbackEmail).slice(0, 254),
+      displayName: String(metadata.display_name || metadata.full_name || fallbackDisplayName).slice(0, 40)
+    }
+  };
 }
 
 async function verifyLamanorUser(env, accessToken) {
@@ -202,14 +249,26 @@ async function handle(req, res) {
     const displayName = String(body.displayName || '').trim().slice(0, 40);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { ok: false, error: 'Geçerli bir e-posta adresi gir.' });
     if (password.length < 10 || password.length > 128) return send(res, 400, { ok: false, error: 'Parola 10–128 karakter arasında olmalı.' });
-    const data = await supabaseAuth(env, 'signup', { email, password, data: { display_name: displayName } });
-    const session = data.access_token ? {
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token,
-      expiresIn: Number(data.expires_in) || 3600,
-      user: { id: data.user?.id || '', email: data.user?.email || email, displayName }
-    } : null;
-    return send(res, 201, { ok: true, needsEmailVerification: !session, session });
+    const confirmationRedirect = getAuthEmailRedirectUrl();
+    const redirectQuery = `?redirect_to=${encodeURIComponent(confirmationRedirect)}`;
+    const data = await supabaseAuth(env, `signup${redirectQuery}`, { email, password, data: { display_name: displayName } });
+    const session = makeClientSession(data, email, displayName);
+    return send(res, 201, {
+      ok: true,
+      needsEmailVerification: !session,
+      session,
+      user: { id: String(data.user?.id || ''), email: String(data.user?.email || email), displayName },
+      confirmationRedirect
+    }, { 'Cache-Control': PRIVATE_CACHE });
+  }
+
+  if (action === 'auth.resend' && method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { ok: false, error: 'Doğrulama e-postası için geçerli bir adres gir.' });
+    const confirmationRedirect = getAuthEmailRedirectUrl();
+    const redirectQuery = `?redirect_to=${encodeURIComponent(confirmationRedirect)}`;
+    await supabaseAuth(env, `resend${redirectQuery}`, { type: 'signup', email });
+    return send(res, 200, { ok: true, message: 'Doğrulama e-postası yeniden gönderildi.', confirmationRedirect }, { 'Cache-Control': PRIVATE_CACHE });
   }
 
   if (action === 'auth.login' && method === 'POST') {
@@ -217,24 +276,28 @@ async function handle(req, res) {
     const password = String(body.password || '');
     if (!email || !password) return send(res, 400, { ok: false, error: 'E-posta ve parola gerekli.' });
     const data = await supabaseAuth(env, 'token?grant_type=password', { email, password });
-    return send(res, 200, { ok: true, session: {
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token,
-      expiresIn: Number(data.expires_in) || 3600,
-      user: { id: data.user?.id || '', email: data.user?.email || email, displayName: data.user?.user_metadata?.display_name || '' }
-    } });
+    const session = makeClientSession(data, email, data.user?.user_metadata?.display_name || '');
+    if (!session) {
+      const error = new Error('Supabase giriş yanıtında erişim ve yenileme oturumu bulunamadı. E-posta doğrulanmamış olabilir; gelen doğrulama bağlantısını açıp tekrar dene.');
+      error.status = 502;
+      error.code = 'AUTH_LOGIN_SESSION_MISSING';
+      throw error;
+    }
+    return send(res, 200, { ok: true, session }, { 'Cache-Control': PRIVATE_CACHE });
   }
 
   if (action === 'auth.refresh' && method === 'POST') {
     const refreshToken = String(body.refreshToken || '');
     if (!refreshToken || refreshToken.length > 8192) return send(res, 400, { ok: false, error: 'Yenileme oturumu geçersiz.' });
     const data = await supabaseAuth(env, 'token?grant_type=refresh_token', { refresh_token: refreshToken });
-    return send(res, 200, { ok: true, session: {
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token || refreshToken,
-      expiresIn: Number(data.expires_in) || 3600,
-      user: { id: data.user?.id || '', email: data.user?.email || '', displayName: data.user?.user_metadata?.display_name || '' }
-    } });
+    const session = makeClientSession(data, data.user?.email || '', data.user?.user_metadata?.display_name || '', refreshToken);
+    if (!session) {
+      const error = new Error('Supabase oturum yenileme yanıtında geçerli jeton bulunamadı. Lamanor hesabına yeniden giriş yap.');
+      error.status = 401;
+      error.code = 'AUTH_REFRESH_SESSION_MISSING';
+      throw error;
+    }
+    return send(res, 200, { ok: true, session }, { 'Cache-Control': PRIVATE_CACHE });
   }
 
   if (action === 'auth.logout' && method === 'POST') {
@@ -441,11 +504,15 @@ async function handle(req, res) {
 
 module.exports = async function handler(req, res) {
   try {
-    if (req.method === 'GET' && !req.query?.action) return send(res, 200, { ok: true, service: 'Lamanor Skin Network', version: 1 });
+    if (req.method === 'GET' && !req.query?.action) {
+      let emailConfirmationConfigured = false;
+      try { getAuthEmailRedirectUrl(); emailConfirmationConfigured = true; } catch (_) {}
+      return send(res, 200, { ok: true, service: 'Lamanor Skin Network', version: 2, emailConfirmationConfigured });
+    }
     await handle(req, res);
   } catch (error) {
     const status = Number(error.status) >= 400 && Number(error.status) <= 599 ? Number(error.status) : 500;
     if (status >= 500) console.error('[Lamanor Skin Network]', error.message);
-    send(res, status, { ok: false, error: String(error.message || 'Sunucu hatası').slice(0, 280) }, { 'Cache-Control': PRIVATE_CACHE });
+    send(res, status, { ok: false, error: String(error.message || 'Sunucu hatası').slice(0, 280), ...(error.code ? { code: String(error.code).slice(0, 80) } : {}) }, { 'Cache-Control': PRIVATE_CACHE });
   }
 };

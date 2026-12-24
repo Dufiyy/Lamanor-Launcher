@@ -30,7 +30,9 @@ function response(payload, status = 200) {
     const parsed = new URL(url);
     const action = parsed.searchParams.get('action');
     calls.push({ action, url: parsed.toString(), method: init.method || 'GET', headers: init.headers || {}, body: init.body ? JSON.parse(init.body) : null });
-    if (action === 'auth.login') return response({ ok: true, session: { accessToken, refreshToken, expiresIn: 3600, user: { id: 'lamanor-user-1', email: 'player@example.test', displayName: 'Dufiy' } } });
+    if (action === 'auth.signup') return response({ ok: true, needsEmailVerification: true, session: null, user: { id: 'lamanor-user-1', email: 'player@example.test' } }, 201);
+    if (action === 'auth.resend') return response({ ok: true, message: 'Doğrulama e-postası yeniden gönderildi.' });
+    if (action === 'auth.login') return response({ ok: true, session: { access_token: accessToken, refresh_token: refreshToken, expires_in: 3600, user: { id: 'lamanor-user-1', email: 'player@example.test', user_metadata: { display_name: 'Dufiy' } } } });
     if (action === 'account.me') return response({ ok: true, account: { id: 'lamanor-user-1', email: 'player@example.test' }, minecraftAccounts: [{ minecraft_uuid: '01234567-89ab-cdef-0123-456789abcdef', username: 'Dufiy1' }], skins: [] });
     if (action === 'minecraft.link') return response({ ok: true, minecraftAccount: { uuid: '01234567-89ab-cdef-0123-456789abcdef', username: 'Dufiy1' } });
     if (action === 'skin.publish') return response({ ok: true, status: 'processing', skinId: '12345678-1234-1234-1234-123456789abc' }, 202);
@@ -45,6 +47,10 @@ function response(payload, status = 200) {
     assert.equal(normalizeApiUrl('https://skins.example.test/api/other'), '');
 
     const manager = createLamanorSkinNetworkManager({ filePath: sessionFile, safeStorage, fetch, apiUrl: 'https://skins.example.test/api/skin-network' });
+    const signup = await manager.signup('player@example.test', 'a sufficiently long test password', 'Dufiy');
+    assert.equal(signup.needsEmailVerification, true);
+    const resend = await manager.resendSignupConfirmation('player@example.test');
+    assert.equal(resend.ok, true);
     const login = await manager.login('player@example.test', 'a sufficiently long test password');
     assert.equal(login.ok, true);
     assert.equal(fs.existsSync(sessionFile), true);
@@ -60,13 +66,16 @@ function response(payload, status = 200) {
     assert.equal(published.status, 'processing');
     const job = await manager.getSkinStatus('12345678-1234-1234-1234-123456789abc');
     assert.equal(job.status, 'ready');
+    assert.ok(calls.some(call => call.action === 'auth.resend' && call.body.email === 'player@example.test'));
     assert.ok(calls.some(call => call.action === 'account.me' && call.headers.Authorization === `Bearer ${accessToken}`));
     assert.ok(calls.some(call => call.action === 'minecraft.link' && call.body.minecraftAccessToken.length >= 40));
     assert.ok(calls.some(call => call.action === 'skin.publish' && call.body.minecraftUuid === '01234567-89ab-cdef-0123-456789abcdef' && call.body.expectedTextureUrl.startsWith('https://textures.minecraft.net/texture/') && call.body.minecraftAccessToken.length >= 40));
 
     await manager.logout();
     assert.equal(fs.existsSync(sessionFile), false);
-    console.log('Lamanor Skin Network manager tests passed: HTTPS endpoint policy, encrypted session storage, login/profile, verified Minecraft link, skin publish/status and logout.');
+    const brokenManager = createLamanorSkinNetworkManager({ filePath: path.join(temp, 'broken.enc'), safeStorage, fetch: async () => response({ ok: true, session: { access_token: accessToken } }), apiUrl: 'https://skins.example.test/api/skin-network' });
+    await assert.rejects(() => brokenManager.login('player@example.test', 'a sufficiently long test password'), /refresh_token/);
+    console.log('Lamanor Skin Network manager tests passed: HTTPS endpoint policy, encrypted session storage, email verification/resend, Supabase snake_case session normalization, incomplete-token diagnostics, login/profile, verified Minecraft link, skin publish/status and logout.');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

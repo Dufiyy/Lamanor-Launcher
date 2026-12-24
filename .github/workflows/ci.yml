@@ -1,0 +1,76 @@
+name: Lamanor Launcher CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lamanor-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-checks:
+    name: Kaynak ve regresyon testleri
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Kilitli bağımlılıkları yükle
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Tüm kaynak testlerini çalıştır
+        run: npm run check
+
+  windows-package:
+    name: Windows x64 NSIS ve Blockmap doğrulaması
+    runs-on: windows-latest
+    needs: source-checks
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Kilitli bağımlılıkları yükle
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Kaynak kontrollerini çalıştır
+        run: npm run check
+      - name: Windows uygulama ikonunu üret
+        shell: pwsh
+        run: |
+          ./tools/build_icon.ps1 -Png ./src/icon.png -Ico ./src/icon.ico
+          if (-not (Test-Path -LiteralPath './src/icon.ico' -PathType Leaf)) { throw 'src/icon.ico üretilemedi.' }
+      - name: Windows x64 NSIS paketini oluştur
+        run: npm run build:win
+      - name: Setup ve Blockmap dosyalarını doğrula
+        shell: pwsh
+        run: |
+          $setups = Get-ChildItem -Path dist -Filter 'Lamanor-Launcher-*-Setup.exe' -File
+          if ($setups.Count -ne 1) { throw "Beklenen tek Setup.exe bulunamadı. Bulunan: $($setups.Count)" }
+          $blockmap = Get-Item -LiteralPath ($setups[0].FullName + '.blockmap') -ErrorAction Stop
+          if ($setups[0].Length -lt 10MB) { throw 'Setup.exe beklenenden küçük.' }
+          if ($blockmap.Length -lt 32 -or $blockmap.Length -gt 25MB) { throw 'Blockmap boyutu geçersiz.' }
+          Write-Host "Setup: $($setups[0].Name) ($($setups[0].Length) byte)"
+          Write-Host "Blockmap: $($blockmap.Name) ($($blockmap.Length) byte)"
+      - name: Windows paket çıktısını sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: lamanor-windows-x64-${{ github.sha }}
+          path: |
+            dist/Lamanor-Launcher-*-Setup.exe
+            dist/Lamanor-Launcher-*-Setup.exe.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+          retention-days: 14

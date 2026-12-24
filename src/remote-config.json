@@ -1,0 +1,11 @@
+{
+  "owner": "Dufiyy",
+  "repo": "Lamanor-Launcher",
+  "branch": "main",
+  "newsPath": "updates/news.json",
+  "manifestPath": "updates/v2/latest.json",
+  "feedbackApiUrl": "https://lamanor-feedback-api.vercel.app/api/feedback",
+  "skinCatalogBaseUrl": "",
+  "microsoftClientId": "",
+  "skinNetworkApiUrl": "https://lamanor-skin-network.vercel.app/api/skin-network"
+}

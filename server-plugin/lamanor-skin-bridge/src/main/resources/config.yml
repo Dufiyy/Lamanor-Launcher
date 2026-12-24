@@ -1,0 +1,6 @@
+# Public HTTPS endpoint of the deployed Lamanor Skin Network API.
+# The endpoint contains no secret; never place Supabase service-role keys here.
+apiEndpoint: ''
+requestTimeoutMillis: 8000
+cacheSeconds: 10
+syncOnlinePlayersSeconds: 10

@@ -1,0 +1,89 @@
+{
+  "name": "lamanor-launcher",
+  "productName": "Lamanor Launcher",
+  "version": "0.1.2",
+  "description": "Lamanor Minecraft Launcher",
+  "main": "main.js",
+  "author": "Lamanor",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "check": "node tools/check-project.js && node tools/test-feedback-api.js && node tools/test-safe-zip-path.js && node tools/test-instance-profile.js && node tools/test-mod-metadata.js && node tools/test-skin-resource-pack.js && node tools/test-update-channel.js && node tools/test-release-workflow.js && node tools/test-local-skin-engine.js && node tools/test-skin-runtime-policy.js && node tools/test-manual-mod-import.js && node tools/test-skin-catalog.js && node tools/test-minecraft-account.js && node tools/test-loader-install.js && node tools/test-mod-backups.js && node tools/test-release-history.js && node tools/test-minecraft-launch-auth.js && node tools/test-shader-runtime-policy.js && node tools/test-skin-profile-store.js && node tools/test-public-skin-service.js && node tools/test-yggdrasil-account.js && node tools/test-auth-selection.js && node tools/test-authlib-injector.js && node tools/test-skin-apply-policy.js && node tools/test-skin-visibility-contract.js && node tools/test-skin-network-core.js && node tools/test-lamanor-skin-network.js && node tools/test-skin-network-contract.js && node tools/test-skin-network-api.js",
+    "check:feedback-api": "node tools/test-feedback-api.js",
+    "check:source": "node tools/check-project.js --source-only",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "package:update": "electron-builder --dir --win --x64 --publish never",
+    "diagnose:skin-modrinth": "node tools/diagnose-skin-modrinth.js",
+    "check:profiles": "node tools/test-instance-profile.js && node tools/test-mod-metadata.js && node tools/test-skin-resource-pack.js",
+    "check:shaders": "node tools/test-shader-runtime-policy.js",
+    "check:skin-network": "node tools/test-skin-network-core.js && node tools/test-lamanor-skin-network.js && node tools/test-skin-network-contract.js && node tools/test-skin-network-api.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.lanor.launcher",
+    "productName": "Lamanor Launcher",
+    "copyright": "Copyright © 2026 Lamanor",
+    "asar": {
+      "contentAlignment": 512
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "package.json",
+      "src/**/*",
+      "!**/*.map",
+      "!**/README.md",
+      "!**/matches*.txt",
+      "!**/tools/**",
+      "updates/news.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lamanor Launcher",
+      "artifactName": "Lamanor-Launcher-${version}-Setup.${ext}",
+      "differentialPackage": "store-asar"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://raw.githubusercontent.com/Dufiyy/Lamanor-Launcher/main/updates/v2/autoupdate/"
+      }
+    ],
+    "artifactName": "Lamanor-Launcher-${version}-Setup.${ext}",
+    "generateUpdatesFilesForAllChannels": true
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2",
+    "adm-zip": "^0.5.16"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "baselineVersion": "0.1.2",
+  "ignoredLegacyVersions": [
+    "1.3.6"
+  ],
+  "reason": "The previous 1.3.6 publication line is archived and must not block the explicitly approved 0.1.x version line. Existing GitHub Releases and tags are preserved; only the release high-water comparison ignores this exact legacy version."
+}

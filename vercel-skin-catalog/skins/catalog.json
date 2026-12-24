@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "revision": "initial",
+  "generatedAt": "2026-12-20T00:00:00.000Z",
+  "categories": [
+    { "id": "classic", "label": "Klasik" },
+    { "id": "fantasy", "label": "Fantastik" },
+    { "id": "modern", "label": "Modern" },
+    { "id": "gaming", "label": "Oyun" },
+    { "id": "animal", "label": "Hayvan" }
+  ],
+  "skins": []
+}

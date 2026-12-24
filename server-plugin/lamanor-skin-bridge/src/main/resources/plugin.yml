@@ -1,0 +1,16 @@
+name: LamanorSkinBridge
+version: '${version}'
+main: net.lamanor.skinbridge.LamanorSkinBridge
+api-version: '1.20'
+author: Lamanor
+description: Lamanor Skin Network signed-texture bridge for Paper servers.
+website: https://lamanor.net
+commands:
+  lamanorskin:
+    description: Lamanor Skin Bridge management and refresh commands.
+    usage: /lamanorskin <reload|refresh [player]>
+    aliases: [lskin]
+permissions:
+  lamanorskin.admin:
+    description: Allows reloading and refreshing Lamanor player skins.
+    default: op

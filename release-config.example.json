@@ -1,0 +1,8 @@
+{
+  "owner": "Dufiyy",
+  "repo": "Lamanor-Launcher",
+  "branch": "main",
+  "newsPath": "updates/news.json",
+  "manifestPath": "updates/v2/latest.json",
+  "releaseChannel": "latest"
+}

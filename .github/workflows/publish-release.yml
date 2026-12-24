@@ -1,0 +1,182 @@
+name: Lamanor Launcher Release Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Yayınlanacak SemVer (ör. 0.1.3 veya 0.1.3-beta.1)'
+        required: true
+        type: string
+      channel:
+        description: 'Yayın kanalı'
+        required: true
+        type: choice
+        options:
+          - stable
+          - beta
+      release_lead:
+        description: 'Kısa sürüm açıklaması'
+        required: true
+        default: 'Lamanor Launcher için yeni özellikler, düzeltmeler ve performans iyileştirmeleri.'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lamanor-release-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: npm
+
+      - name: GitHub CLI kullanılabilirliğini doğrula
+        shell: pwsh
+        run: |
+          if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+            choco install gh --yes --no-progress
+          }
+          gh --version
+          gh auth status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bağımlılıkları yükle ve kaynak testlerini çalıştır
+        run: |
+          npm ci --include=dev --no-audit --no-fund
+          npm run check
+
+      - name: Windows kod imzalama sertifikasını hazırla (zorunlu)
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          WINDOWS_SIGNING_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_PFX_BASE64) -or [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGNING_PFX_PASSWORD)) {
+            throw 'Herkese açık yayın engellendi: WINDOWS_SIGNING_PFX_BASE64 ve WINDOWS_SIGNING_PFX_PASSWORD GitHub Actions secrets olarak tanımlanmalıdır. İmzasız Setup dağıtılmayacak.'
+          }
+          try { $bytes = [Convert]::FromBase64String($env:WINDOWS_SIGNING_PFX_BASE64) }
+          catch { throw 'Windows imzalama PFX secret değeri geçerli Base64 değil.' }
+          if ($bytes.Length -lt 1024 -or $bytes.Length -gt 20MB) { throw "PFX dosya boyutu beklenen aralıkta değil: $($bytes.Length) byte." }
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'lamanor-windows-signing.pfx'
+          [System.IO.File]::WriteAllBytes($pfxPath, $bytes)
+          $bytes = $null
+          try {
+            $flags = [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet
+            $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($pfxPath, $env:WINDOWS_SIGNING_PFX_PASSWORD, $flags)
+            if (-not $cert.HasPrivateKey) { throw 'PFX içinde özel anahtar bulunamadı.' }
+            if ($cert.NotBefore.ToUniversalTime() -gt [DateTime]::UtcNow -or $cert.NotAfter.ToUniversalTime() -le [DateTime]::UtcNow) { throw 'Kod imzalama sertifikası henüz geçerli değil veya süresi dolmuş.' }
+            $ekuExtension = $cert.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.37' } | Select-Object -First 1
+            if (-not $ekuExtension) { throw 'Sertifikada Extended Key Usage (Code Signing) uzantısı yok.' }
+            $eku = [System.Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension]::new($ekuExtension, $ekuExtension.Critical)
+            $hasCodeSigning = @($eku.EnhancedKeyUsages | Where-Object { $_.Value -eq '1.3.6.1.5.5.7.3.3' }).Count -gt 0
+            if (-not $hasCodeSigning) { throw 'Sertifika Code Signing EKU içermiyor.' }
+            Write-Host "İmza sertifikası hazır: $($cert.Subject)"
+            $cert.Dispose()
+          } catch {
+            Remove-Item -LiteralPath $pfxPath -Force -ErrorAction SilentlyContinue
+            throw "Code Signing PFX doğrulanamadı: $($_.Exception.Message)"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CSC_LINK=$pfxPath"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CSC_KEY_PASSWORD=$env:WINDOWS_SIGNING_PFX_PASSWORD"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value 'LAMANOR_REQUIRE_VALID_SIGNATURE=1'
+          Write-Host 'İmzalama sertifikası geçici runner alanına yüklendi; PFX kaynak deposuna yazılmadı.'
+
+      - name: Yayın ayarlarını üret
+        shell: pwsh
+        run: |
+          $config = @{
+            owner = 'Dufiyy'
+            repo = 'Lamanor-Launcher'
+            branch = 'main'
+            newsPath = 'updates/news.json'
+            manifestPath = 'updates/v2/latest.json'
+            releaseChannel = 'latest'
+          }
+          $config | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath release-config.json -Encoding utf8
+
+      - name: Release Studio yayın servisini başlat
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath 'node' -ArgumentList 'update-server.js' -WorkingDirectory $PWD -PassThru -WindowStyle Hidden
+          Set-Content -LiteralPath "$env:RUNNER_TEMP\lamanor-release-server.pid" -Value $process.Id
+          $ready = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try {
+              $health = Invoke-RestMethod -Uri 'http://127.0.0.1:43173/api/health' -TimeoutSec 2
+              if ($health.ok) { $ready = $true; break }
+            } catch { Start-Sleep -Seconds 1 }
+          }
+          if (-not $ready) { throw 'Release Studio yerel API 60 saniye içinde başlamadı.' }
+          Write-Host 'Release Studio hazır.'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: GitHub Release, Setup, Blockmap ve manifestleri yayınla
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_CHANNEL: ${{ inputs.channel }}
+          RELEASE_LEAD: ${{ inputs.release_lead }}
+        run: |
+          $version = [string]$env:RELEASE_VERSION
+          if ($version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$') { throw "Geçersiz SemVer: $version" }
+          if ($env:RELEASE_CHANNEL -eq 'beta') {
+            if ($version -notmatch '-') { throw 'Beta yayını için 0.1.3-beta.1 gibi ön sürüm eki zorunludur.' }
+            $channelLabel = 'Beta Sürümü'
+          } else {
+            if ($version -match '-') { throw 'Stable yayını ön sürüm eki içermemelidir.' }
+            $channelLabel = 'Kararlı Sürüm'
+          }
+          $payload = @{
+            __releaseVersion = $version
+            version = $version
+            channel = $channelLabel
+            title = "Lamanor Launcher $version"
+            lead = [string]$env:RELEASE_LEAD
+            bullets = @(
+              'Windows x64 kurulum paketi ve diferansiyel Blockmap üretildi.',
+              'Güncelleme manifestleri GitHub üzerinden doğrulandı.'
+            )
+          }
+          $json = $payload | ConvertTo-Json -Depth 10
+          $result = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:43173/api/news/publish' -ContentType 'application/json; charset=utf-8' -Body $json -TimeoutSec 5400
+          if (-not $result.ok) { throw 'Yayın API beklenen başarı sonucunu döndürmedi.' }
+          if ($result.partial) { throw "Yayın kısmen tamamlandı; manifest/duyuru doğrulama hatası: $($result.newsError)" }
+          if (-not $result.release.manifestVerified -and -not $result.release.alreadyPublished) {
+            # The API response uses a verified flag for the primary Release publication.
+            # Some recovery responses rely on the channel pointer's public verification.
+            if (-not $result.release.publicManifestHost) { throw 'Güncelleme manifesti herkese açık kaynaktan doğrulanamadı.' }
+          }
+          Write-Host "Lamanor $version yayını tamamlandı."
+          if ($result.release.releaseUrl) { Write-Host "Release: $($result.release.releaseUrl)" }
+          if ($result.news.path) { Write-Host "Duyuru: $($result.news.path)" }
+
+      - name: Release Studio ve imzalama dosyasını temizle
+        if: always()
+        shell: pwsh
+        run: |
+          $pidFile = "$env:RUNNER_TEMP\lamanor-release-server.pid"
+          if (Test-Path $pidFile) {
+            $serverPid = [int](Get-Content $pidFile -Raw)
+            Stop-Process -Id $serverPid -Force -ErrorAction SilentlyContinue
+            Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP 'lamanor-windows-signing.pfx'
+          if (Test-Path -LiteralPath $pfxPath) { Remove-Item -LiteralPath $pfxPath -Force }

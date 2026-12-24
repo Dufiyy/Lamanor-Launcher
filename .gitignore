@@ -1,0 +1,20 @@
+node_modules/
+dist/
+release/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local developer configuration and secrets
+release-config.json
+.env
+.env.*
+!.env.skin-network.example
+*.pfx
+*.p12
+*.cer
+*.pvk
+
+# Generated Windows icon (built from src/icon.png)
+src/icon.ico

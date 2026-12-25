@@ -12,3 +12,8 @@ Bu raporun ayrıntılı sürümü `docs/PATCH41_AUTH_EMAIL_FIX_REPORT_TR.md` dos
 - Tam `npm run check` başarılıdır.
 
 Gerçek Vercel/Supabase/SMTP yayını kullanıcı projesinde tamamlanmalıdır.
+
+
+## PATCH42 düzeltme notu
+
+PATCH41 sonrasında Supabase'in güncel 12 karakterli refresh token biçimi nedeniyle görülebilen giriş hatası PATCH42 ile giderildi. Ayrıntı: `docs/PATCH42_AUTH_REFRESH_TOKEN_FIX_TR.md`. Hem Vercel API hem de launcher istemcisi PATCH42 ile güncellenmelidir.

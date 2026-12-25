@@ -6,6 +6,6 @@
   "manifestPath": "updates/v2/latest.json",
   "feedbackApiUrl": "https://lamanor-feedback-api.vercel.app/api/feedback",
   "skinCatalogBaseUrl": "",
-  "microsoftClientId": "",
-  "skinNetworkApiUrl": "https://lamanor-skin-network.vercel.app/api/skin-network"
+  "microsoftClientId": "07149722-042b-417c-a323-9497e4a5420b",
+  "skinNetworkApiUrl": "https://lamanor-skin-network.vercel.app/api/uuid-skin-network"
 }

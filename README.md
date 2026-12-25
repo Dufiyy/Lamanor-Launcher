@@ -1,14 +1,24 @@
-# Lamanor Launcher
+# Lamanor Launcher — PATCH49 Skin Publish Reliability
 
-**Paket taban sürümü: `0.1.2` · PATCH39 Lamanor Skin Network**  
-**Platform hedefi: Windows 10/11 x64**  
+**Güncel kaynak paketi: `0.1.7` · PATCH49 — UUID-only Skin Network yayınlama düzeltmesi**  
+Görünüm yayınlama hattında yapılandırılmış hata mesajları, yayın ön kontrolü (Supabase tabloları/Storage + MineSkin), başarısız kayıtları güvenli yeniden deneme ve sürüm/loader seçimini koruma.
 **Teknoloji: Electron + JavaScript + NSIS**
 
-Lamanor Launcher, Minecraft kurulumlarını ve oyun başlatmayı tek bir masaüstü uygulamasında yönetir. Güncel geliştirme hattı PATCH39 Lamanor Skin Network, PATCH35 shader çalışma zamanı ve launcher güncelleme sistemini kapsar. `0.1.2` paket sürümü kontrollü geçiş tabanıdır; Supabase/Vercel dağıtımı, Lamanor Microsoft OAuth yapılandırması, Paper Bridge derlemesi ve gerçek Windows/Minecraft kabul testleri tamamlanmadan Stable sürüm ilan edilmemelidir.
+Lamanor Launcher, Minecraft kurulumlarını ve oyun başlatmayı tek bir masaüstü uygulamasında yönetir. Güncel Görünümler / Skin Network akışı Lamanor e-posta-parola hesabı, kayıt, giriş veya e-posta doğrulaması kullanmaz. Oyuncu kimliği Minecraft Java UUID'sidir; UUID sahipliği online-mode Paper sunucusundaki tek kullanımlık kodla doğrulanır. Aynı LamanorSkinBridge kurulu Paper sunucusundaki Lamanor, Vanilla, Prism, Fabric ve Forge istemcileri imzalı skin profilini görebilir.
+
+> **Önemli ayrım:** Lamanor hesabı kaldırılmıştır. Oyuncunun online-mode Minecraft sunucusuna girebilmesi için geçerli Minecraft Java oyun oturumu yine gerekir; bu normal Minecraft hesabıdır, Lamanor hesabı değildir. Skin Network yolu Microsoft OAuth / Minecraft Services skin upload API'sini kullanmaz.
+
+> **PATCH49 kaynak paketi canlı dağıtımın yerine geçmez.** GitHub kaynağı güncellenmeli, Vercel Production API deploy edilmeli ve yeni Windows Setup kurulmalıdır. Görünümler ekranında `PATCH49`, Ayarlar bölümünde `0.1.7` görülmelidir. Ayrıntı: [`PATCH49 yayınlama düzeltmesi`](PATCH49_SKIN_PUBLISH_FIX_TR.md) ve [`PATCH49 dağıtım rehberi`](docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md).
 
 > **Görsel tasarım kararı:** Mevcut Lamanor arayüzünün koyu orman/füme zemin, amber-altın vurgu, cam görünümlü paneller ve mevcut tipografi dili korunur. Yeni ekranlar ve özellikler bu tasarıma uyarlanır; ayrı bir görsel kimlik veya yeniden tasarım yapılmaz.
 
-## PATCH39 — Lamanor Skin Network (güncel skin mimarisi)
+## PATCH44 — Tarihsel Microsoft / Minecraft Services HTTP 403 düzeltmesi (yalnız resmî profil skin yolu)
+
+Bu eski akış, Microsoft OAuth üzerinden oyuncunun **resmî Minecraft profil skin'ini** güncellemek için geliştirilmişti. PATCH49'un merkezi UUID Skin Network paylaşım akışında kullanılmaz. `microsoftClientId` normal Microsoft/Minecraft oyun oturumu ve isteğe bağlı resmî profil skin işlemleri için yapılandırmada kalabilir; Lamanor hesabı oluşturmak veya UUID Skin Network'e skin yayınlamak için kullanılmaz.
+
+PATCH49'daki UUID Skin Network Minecraft Services `login_with_xbox` veya resmî profile skin upload endpoint'ini çağırmaz. Bu bölümdeki 403 düzeltmesi yalnızca tarihsel/isteğe bağlı resmî profil skin entegrasyonunun açıklamasıdır.
+
+## PATCH39 — Tarihsel Lamanor hesap tabanlı Skin Network (PATCH48 ile değiştirildi)
 
 - [PATCH39 mimari ve güvenlik raporu](docs/LAMANOR_SKIN_NETWORK_PATCH39_TR.md)
 - [PATCH39 yapılan kaynak değişiklikleri ve test raporu](docs/PATCH39_IMPLEMENTATION_REPORT_TR.md)
@@ -16,11 +26,11 @@ Lamanor Launcher, Minecraft kurulumlarını ve oyun başlatmayı tek bir masaüs
 - [Paper sunucu köprüsü kurulumu](docs/LAMANOR_SKIN_BRIDGE_PAPER_TR.md)
 - [PATCH39 kabul test matrisi](docs/SKIN_NETWORK_TEST_MATRIX_PATCH39_TR.md)
 
-Görünümler ekranı artık Lamanor hesabı + doğrulanmış Minecraft Java UUID'si üzerinden çalışır. Oyuncu görünüm seçtiğinde launcher resmi Minecraft profil skin'ini yükler ve doğrular; backend Minecraft Services profilini tekrar kontrol eder ve Mojang Session Server'dan `unsigned=false` ile imzalı `textures` value/signature alır. Böylece MineSkin anahtarı veya Ely.by/LittleSkin skin hesabı gerekmez. Supabase/Vercel servisi ve Lamanor Microsoft Client ID henüz dağıtılmadı/yapılandırılmadı; gerçek kullanım öncesi deploy rehberi uygulanmalıdır.
+**Tarihsel PATCH39 mimarisi:** Bu bölüm eski Lamanor hesabı gerektiren tasarımı belgeliyordu. Güncel ve tek desteklenen skin paylaşım akışı PATCH49 UUID-only sistemidir. Yeni kurulum ve yükseltme için [`docs/UUID_ONLY_SKIN_NETWORK_TR.md`](docs/UUID_ONLY_SKIN_NETWORK_TR.md) ve [`docs/LAMANOR_SKIN_NETWORK_DEPLOY_TR.md`](docs/LAMANOR_SKIN_NETWORK_DEPLOY_TR.md) dosyalarını izleyin.
 
 Paper `LamanorSkinBridge`, online-mode UUID üzerinden aktif imzalı skin'i alıp Paper `PlayerProfile` ile izleyen istemcilere günceller. Standart sunucularda resmî Minecraft profil skin'i kullanılır; özel Lamanor ağı skin'inin Paper sunucuda anında yeniden uygulanması için Bridge gerekir. Offline-mode username fallback güvenlik nedeniyle kapalıdır.
 
-**Kullanımdan kaldırılanlar:** Görünümler ana akışında Ely.by skin yükleme/hesap kaydı, global `active_skin.json` skin kopyalama, `usercache.json` tüm oyunculara skin dağıtımı, LocalSkin/CustomSkinLoader üzerinden ağ yayını ve MineSkin imza kuyruğu kullanılmaz. Genel Yggdrasil oyun girişi eski/isteğe bağlı bir launcher hesap modu olarak ayrı tutulur; Lamanor Skin Network'ün parçası değildir.
+**PATCH49 güncel yol:** Skin PNG imzası sunucu tarafında MineSkin API ile hazırlanır; MineSkin anahtarı yalnızca Vercel Environment Variables içinde tutulur. Lamanor hesap manager'ı, e-posta/parola kaydı ve Supabase Auth bu akışta yoktur. Genel Yggdrasil oyun girişi isteğe bağlı bir Minecraft oyun hesabı sağlayıcısı olarak ayrıdır; Lamanor Skin Network hesabı değildir.
 
 ## Mevcut uygulama alanları
 
@@ -37,7 +47,7 @@ Paper `LamanorSkinBridge`, online-mode UUID üzerinden aktif imzalı skin'i alı
 - GPU/OpenGL tanılama ve hata açıklamaları
 - Stable/Beta tercihi ve yeni NSIS tabanlı güncelleme istemcisi
 
-Bunlar kaynak kodunda bulunan mevcut yeteneklerdir; gerçek Windows ve Minecraft kabul testleri ayrıca tamamlanmalıdır. Güncel skin mimarisi için `docs/LAMANOR_SKIN_NETWORK_PATCH39_TR.md`, kurulum için `docs/LAMANOR_SKIN_NETWORK_DEPLOY_TR.md`, Paper eklentisi için `docs/LAMANOR_SKIN_BRIDGE_PAPER_TR.md` ve testler için `docs/TEST_STATUS_TR.md` esas alınmalıdır. PATCH36–PATCH38 belgeleri yalnızca tarihsel karşılaştırma içindir.
+Bunlar kaynak kodunda bulunan mevcut yeteneklerdir; gerçek Windows ve Minecraft kabul testleri ayrıca tamamlanmalıdır. Güncel skin mimarisi için `docs/UUID_ONLY_SKIN_NETWORK_TR.md`, yayınlama/dağıtım için `docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md`, Paper eklentisi için `docs/LAMANOR_SKIN_BRIDGE_PAPER_TR.md` ve testler için `docs/TEST_STATUS_TR.md` esas alınmalıdır. PATCH36–PATCH38 belgeleri yalnızca tarihsel karşılaştırma içindir.
 
 
 ## PATCH37 — tarihsel yerel skin görünürlüğü düzeltmesi
@@ -54,7 +64,7 @@ PATCH37, PATCH39'dan önceki ara çözümdür. Vanilla resource pack, CustomSkin
 
 PATCH36, PATCH39 öncesi tarihsel sürümdür. O dönemde skin sistemi birbirinden bağımsız dört yola ayrılmıştı: herkese açık Minecraft profil/skin arama, resmî Microsoft/Minecraft hesabı skin görüntüleme-yükleme, Ely.by/LittleSkin Yggdrasil hesabıyla oyun başlatma ve çevrimdışı LocalSkin. Public arama, UUID → imzalı Session Server textures → güvenli PNG/cache akışını kullanır. Microsoft akışı aktif profil skin'ini yeniden okur ve upload sonrasında `ACTIVE` skin/model bilgisini doğrular. Alternatif sağlayıcılar sabit HTTPS API kökleriyle sınırlandırılır; tokenlar Electron `safeStorage` ile şifrelenir ve authlib-injector sabit sürüm/SHA-256 ile doğrulanır.
 
-**Yapılandırma ve doğrulama kapıları:** `src/remote-config.json` içindeki `microsoftClientId` boştur; gerçek Microsoft OAuth ve resmî profile skin upload testi için Lamanor'un kendi public-client Application ID değeri gerekir. Ely.by/LittleSkin gerçek hesaplarıyla giriş ve gerçek Minecraft JVM testi henüz bu geliştirme ortamında yapılmış değildir. Yerel `--source-only` kontrolleri ve listelenen birim testleri geçti; authlib-injector testi ve tam `npm run check`, Windows makinede `npm ci` tamamlandıktan sonra çalıştırılmalıdır. Bu ZIP/çalışma sürümü Stable yayın değildir.
+**Tarihsel PATCH36 yapılandırma notu:** O ara sürümde `microsoftClientId` boştu. PATCH44 itibarıyla `src/remote-config.json` içinde kullanıcı tarafından sağlanan Lamanor Client ID yapılandırılmıştır; ancak Minecraft Services HTTP 403 uygulama kaydı onayı dış servise bağlıdır. Ely.by/LittleSkin gerçek hesaplarıyla giriş ve gerçek Minecraft JVM testi henüz bu geliştirme ortamında yapılmış değildir. Yerel `--source-only` kontrolleri ve listelenen birim testleri geçti; authlib-injector testi ve tam `npm run check`, Windows makinede `npm ci` tamamlandıktan sonra çalıştırılmalıdır. Bu ZIP/çalışma sürümü Stable yayın değildir.
 
 ## PATCH35 — Shader runtime ve yerel skin motoru (önceki aşama)
 
@@ -70,7 +80,7 @@ PATCH35, shader yükleyici eşlemesi ve CustomSkinLoader otomatik kurulum akış
 - [Windows yayınlama rehberi](docs/PUBLIC_RELEASE_RUNBOOK_TR.md)
 - [Windows Authenticode imzalama rehberi](SIGNING_WINDOWS_TR.md)
 
-PATCH34 raporları tarihsel kayıttır. Güncel durum için `docs/LAMANOR_SKIN_NETWORK_PATCH39_TR.md` ve `docs/TEST_STATUS_TR.md` dosyalarını esas alın. Supabase/Vercel, Microsoft Client ID, Paper Bridge ve Windows/Minecraft kabul testleri tamamlanmadan Stable yayın yapılmamalıdır.
+PATCH34 raporları tarihsel kayıttır. Güncel durum için `PATCH49_SKIN_PUBLISH_FIX_TR.md`, `docs/UUID_ONLY_SKIN_NETWORK_TR.md`, `docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md` ve `docs/TEST_STATUS_TR.md` dosyalarını esas alın. Supabase/Vercel, Paper Bridge ve Windows/Minecraft kabul testleri tamamlanmadan Stable yayın yapılmamalıdır.
 
 ## Proje yapısı
 
@@ -79,10 +89,11 @@ PATCH34 raporları tarihsel kayıttır. Güncel durum için `docs/LAMANOR_SKIN_N
 | `main.js` | Electron ana süreci, Minecraft işlemleri, dosya/Java işleri, güncelleme ve IPC handler'ları |
 | `preload.js` | Renderer ile ana süreç arasındaki sınırlı IPC köprüsü |
 | `index.html` | Mevcut Lamanor Launcher arayüzü ve renderer kodu |
-| `src/` | UI köprüsü, SemVer, public skin araması, Microsoft hesabı, Lamanor Skin Network istemcisi, isteğe bağlı Yggdrasil oyun girişi ve shader politikaları |
-| `api/skin-network.js` | Lamanor hesabı, Minecraft UUID sahipliği, skin yayını ve UUID tabanlı public çözümleme için Vercel API |
-| `vercel-skin-network/` | Skin PNG doğrulama, UUID normalizasyonu ve Session Server imzalı texture yardımcıları |
-| `supabase/` | Lamanor hesapları, Minecraft UUID bağları, skin geçmişi ve atomik aktif skin SQL şeması |
+| `src/` | UI köprüsü, SemVer, public skin araması, normal Minecraft hesabı, UUID-only Skin Network istemcisi, isteğe bağlı Yggdrasil oyun girişi ve shader politikaları |
+| `api/uuid-skin-network.js` | Lamanor hesabı gerektirmeyen UUID kodu, skin yayınlama ve imzalı skin çözümleme Vercel API'si |
+| `api/skin-network.js` | Eski API yolu için UUID-only API'ye yönlendiren uyumluluk takma adı; eski signup/login yok |
+| `vercel-skin-network/` | Skin PNG doğrulama, UUID normalizasyonu ve imzalı texture yardımcıları |
+| `supabase/` | UUID cihaz bağlantıları, tek kullanımlık kodlar, skin geçmişi ve aktif skin SQL şeması; eski kullanılmayan tablolar otomatik silinmez |
 | `server-plugin/lamanor-skin-bridge/` | Paper 1.21.4 için doğrulanmış UUID ve imzalı skin özelliğini istemcilere dağıtan sunucu eklentisi kaynağı |
 | `update-server.js` | Yerel Release Studio API'si ve GitHub yayın iş akışı |
 | `update-studio.html` | Geliştirici yayın paneli |
@@ -302,8 +313,38 @@ PATCH 31, Modrinth kurulum görevlerini `taskId` ile izler; tamamlanan görev y�
 
 PATCH31'in LocalSkin/CustomSkinLoader uygulama yolu tarihsel kalmıştır; PATCH39 ana görünüm uygulama akışında kullanılmaz. Görünümler önizlemesinde sıfırlama, 90° döndürme, yakınlaştırma ve Classic/Slim göstergesi korunur. `PATCH31_KULLANIM_REHBERI_TR.md` CMD üzerinden çalıştırma, gerçek mod/skin testleri ve GitHub web arayüzünden kaynak yükleme adımlarını açıklar. `PATCH31_DEGISIKLIK_RAPORU_TR.md` teknik değişiklikleri ve test sınırlarını listeler. Ayrı, kısa web yükleme kontrol listesi: `PATCH31_GITHUB_WEB_YUKLEME_TR.md`.
 
-## PATCH38 — tarihsel Ely.by denemesi (PATCH39 ile değiştirildi)
+## PATCH38 — tarihsel Ely.by denemesi (PATCH48 ile değiştirildi)
 
-PATCH38, `providerId + UUID` izolasyonu ve Ely.by sunucu yaklaşımını araştıran bir ara sürümdü. Bu tasarım artık Lamanor Görünümler akışının parçası değildir. Lamanor Skin Network, kendi hesabını ve Supabase/Vercel altyapısını kullanır; oyuncuların Ely.by hesabı açması gerekmez. PATCH38 belgeleri yalnızca tarihsel karşılaştırma içindir.
+PATCH38, `providerId + UUID` izolasyonu ve Ely.by sunucu yaklaşımını araştıran bir ara sürümdü. Bu tasarım artık Lamanor Görünümler akışının parçası değildir. Güncel Skin Network, Lamanor hesabı yerine doğrulanmış Minecraft Java UUID'sini kullanır. PATCH38 belgeleri yalnızca tarihsel karşılaştırma içindir.
 
-`package.json` sürümü `0.1.2` olarak kalır; PATCH39 geliştirme paketidir, `0.1.3` Stable yayını değildir.
+Bu not yalnızca PATCH38/PATCH39 dönemi için tarihsel sürüm politikasıdır. Güncel PATCH49 kaynak sürümü `0.1.7` değerindedir; gerçek Stable yayını ayrıca release süreci gerektirir.
+
+## PATCH46 — Cross-launcher Skin Network
+
+The Skin Studio can publish a signed skin to the central Lamanor Skin Network. Other launcher clients see that skin when they join a supported online-mode Paper server with the `LamanorSkinBridge` plugin installed. This is a server-side integration; clients do not need a Lamanor/Fabric mod. Unmodified third-party servers cannot be changed by Lamanor; use the official Minecraft profile skin upload for global account-level visibility.
+
+- Full Turkish implementation and deployment runbook: [`PATCH46_CROSS_LAUNCHER_SKIN_NETWORK_TR.md`](PATCH46_CROSS_LAUNCHER_SKIN_NETWORK_TR.md)
+- Paper server operator quick guide: [`docs/SKIN_NETWORK_CROSS_LAUNCHER_TR.md`](docs/SKIN_NETWORK_CROSS_LAUNCHER_TR.md)
+- Supabase migration: [`supabase/lamanor-skin-network-schema.sql`](supabase/lamanor-skin-network-schema.sql)
+- Vercel environment example: [`.env.skin-network.example`](.env.skin-network.example)
+
+
+
+## PATCH47 — Hesapsız UUID prototipi (PATCH48 ile değiştirildi)
+
+PATCH47 ilk UUID tabanlı, tek kullanımlık kod prototipini getirdi; ancak eski Lamanor e-posta/parola manager'ı, IPC/preload köprüsü ve karma API rotası uygulama paketinde kalmıştı. Bu nedenle yalnızca PATCH47 kullanıldığında bazı eski ekranlar veya eski API çağrıları Lamanor hesabı isteyebiliyordu. **Bu tarihsel sürümü yeni kurulum için kullanma.**
+
+PATCH47 Supabase migration ve Paper UUID doğrulama tasarımı PATCH48 tarafından devam ettirilir; çalışan uygulama katmanlarında eski hesap akışı PATCH48'de kaldırılmıştır.
+
+
+## PATCH48 — UUID-only, hesapsız Skin Network (PATCH49 için temel sürüm)
+
+PATCH48 kaldırdığı eski Lamanor email/password auth manager, IPC, preload bridge, verify-email page ve Supabase Auth API akışı olmadan çalışır. Skin paylaşımı `api/uuid-skin-network.js` üzerinden yürür; `/api/skin-network` yalnızca aynı UUID-only API'ye eski URL alias'ıdır. Yeni `src/remote-config.json` adresi `/api/uuid-skin-network` kullanır. Oyuncu kimliği online-mode Paper sunucusunun tek kullanımlık kodla doğruladığı Minecraft Java UUID'sidir.
+
+Tarihsel PATCH48 notu. Güncel kurulum: [`docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md`](docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md). Kök neden ve kaldırılan eski dosya/IPC/API listesi: [`PATCH48_NO_LAMANOR_ACCOUNT_ROOT_FIX_TR.md`](PATCH48_NO_LAMANOR_ACCOUNT_ROOT_FIX_TR.md). Vercel health endpoint `version:7`, `accountRegistrationRequired:false` ve `supabaseAuthRequired:false` döndürmelidir. Oyuncu Lamanor hesabı, e-posta veya parola açmaz.
+
+## PATCH49 — UUID skin yayınlama güvenilirliği (güncel)
+
+PATCH49, `guest.skin.publish` hattını uçtan uca test eder; Supabase Storage, Supabase tablo erişimi ve MineSkin anahtarı için ön kontrol yapar; HTTP/API hata nesnelerini `[object Object]` yerine anlaşılır metne dönüştürür. Aynı UUID + PNG SHA-256 + model kaydı daha önce başarısız veya pasif kaldıysa benzersiz indeks hatası vermeden mevcut satırı yeniden kullanır. Launcher sürümü `0.1.7`, UUID Skin Network API health sürümü `7` olmalıdır. Kaynak düzeltmesi yerel olarak test edilmiştir; Production Vercel deploy ve gerçek Paper/Minecraft sunucu testi ayrıca yapılmalıdır.
+
+Güncel yayınlama kurulumu: [`docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md`](docs/PATCH49_SKIN_PUBLISH_SETUP_TR.md). Ayrıntılı değişiklik: [`PATCH49_SKIN_PUBLISH_FIX_TR.md`](PATCH49_SKIN_PUBLISH_FIX_TR.md).

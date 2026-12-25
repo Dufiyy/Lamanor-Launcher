@@ -38,7 +38,9 @@ const { createSkinProfileStore, offlineUuid: skinOfflineUuid } = require('./src/
 const { createYggdrasilAccountManager } = require('./src/yggdrasil-account');
 const { createAuthlibInjectorManager } = require('./src/authlib-injector');
 const { createAuthSelectionManager } = require('./src/auth-selection');
-const { createLamanorSkinNetworkManager } = require('./src/lamanor-skin-network');
+const { createUuidSkinNetworkManager } = require('./src/uuid-skin-network');
+const { describeError } = require('./src/error-message');
+const { decodeOfficialSkinPng } = require('./src/official-skin-upload');
 const { resolveOnlineLaunchIdentity } = require('./src/minecraft-launch-auth');
 const { atomicWriteLoaderProfile, findInstalledLoaderProfile, validateInstallerJar } = require("./src/loader-install");
 const { importManualJars } = require('./src/manual-mod-import');
@@ -69,7 +71,7 @@ const BAD_JVM_PREFIXES = [
 ];
 
 const LAUNCHER_VERSION = require("./package.json").version;
-const LAMANOR_BUILD_ID = `${LAUNCHER_VERSION}-patch39-lamanor-skin-network`; 
+const LAMANOR_BUILD_ID = `${LAUNCHER_VERSION}-patch48-uuid-only-no-lamanor-account`;
 const BRAND = "LamanorLauncher";
 const UA_HEADER = { "User-Agent": `Dufiyy/Lamanor-Launcher/${LAUNCHER_VERSION} (contact@lamanor.net)` };
 
@@ -158,16 +160,16 @@ const authlibInjector = createAuthlibInjectorManager({
   log
 });
 const authSelection = createAuthSelectionManager({ filePath: path.join(P.DATA_DIR, 'auth-selection.json') });
-function getLamanorSkinNetworkApiUrl() {
+function getUuidSkinNetworkApiUrl() {
   try {
     const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'remote-config.json'), 'utf8'));
-    return String(process.env.LAMANOR_SKIN_NETWORK_API_URL || cfg.skinNetworkApiUrl || '').trim();
+    return String(process.env.LAMANOR_UUID_SKIN_NETWORK_API_URL || process.env.LAMANOR_SKIN_NETWORK_API_URL || cfg.skinNetworkApiUrl || '').trim();
   } catch (_) { return ''; }
 }
-const lamanorSkinNetwork = createLamanorSkinNetworkManager({
-  filePath: path.join(P.DATA_DIR, 'lamanor-skin-network.enc'),
+const uuidSkinNetwork = createUuidSkinNetworkManager({
+  filePath: path.join(P.DATA_DIR, 'lamanor-uuid-skin-device.enc'),
   safeStorage,
-  getApiUrl: getLamanorSkinNetworkApiUrl,
+  getApiUrl: getUuidSkinNetworkApiUrl,
   fetch: globalThis.fetch
 });
 
@@ -5033,97 +5035,36 @@ async function lookupMinecraftSkinByUsername(username, force = false, source = '
   return publicSkinService.lookup(username, { force: Boolean(force), source });
 }
 
-ipcMain.handle('lamanor-skin-network-status', async () => {
-  try { return await lamanorSkinNetwork.status(); }
-  catch (error) { return { ok: false, configured: Boolean(getLamanorSkinNetworkApiUrl()), connected: false, error: error.message }; }
+// PATCH49: the old Lamanor email/password IPC surface has been removed.
+// Skin identity is provided exclusively by the UUID device capability below.
+// PATCH49: UUID-only Skin Network; no Lamanor account/session APIs exist. Device credentials are
+// encrypted with Electron safeStorage and are scoped to the UUID verified by
+// the online-mode Paper bridge. No Lamanor email/password account is required.
+ipcMain.handle('lamanor-uuid-skin-network-status', async () => uuidSkinNetwork.status());
+ipcMain.handle('lamanor-uuid-skin-network-create-link-code', async () => {
+  try { return await uuidSkinNetwork.createLinkCode(); }
+  catch (error) { const message = describeError(error); log(`[UUID-SKIN] Pair code create failed: ${message}`); return { ok: false, error: message, code: error.code || '', status: error.status || 0, stage: error.stage || 'pair-code' }; }
 });
-ipcMain.handle('lamanor-skin-network-signup', async (_event, email, password, displayName) => {
-  try { return await lamanorSkinNetwork.signup(email, password, displayName); }
-  catch (error) { log(`[LAMANOR-ACCOUNT] Kayıt başarısız: ${error.message}`); return { ok: false, error: error.message }; }
+ipcMain.handle('lamanor-uuid-skin-network-preflight', async () => {
+  try { return await uuidSkinNetwork.preflight(); }
+  catch (error) { const message = describeError(error); log(`[UUID-SKIN] Skin preflight failed: ${message}`); return { ok: false, ready: false, error: message, code: error.code || '', status: error.status || 0, stage: error.stage || 'preflight' }; }
 });
-ipcMain.handle('lamanor-skin-network-resend', async (_event, email) => {
-  try { return await lamanorSkinNetwork.resendSignupConfirmation(email); }
-  catch (error) { log(`[LAMANOR-ACCOUNT] Doğrulama e-postası yeniden gönderilemedi: ${error.message}`); return { ok: false, error: error.message }; }
-});
-ipcMain.handle('lamanor-skin-network-login', async (_event, email, password) => {
-  try { return await lamanorSkinNetwork.login(email, password); }
-  catch (error) { log(`[LAMANOR-ACCOUNT] Giriş başarısız: ${error.message}`); return { ok: false, error: error.message }; }
-});
-ipcMain.handle('lamanor-skin-network-logout', async () => {
-  try { return await lamanorSkinNetwork.logout(); }
-  catch (error) { return { ok: false, error: error.message }; }
-});
-ipcMain.handle('lamanor-skin-network-link-minecraft', async () => {
+ipcMain.handle('lamanor-uuid-skin-network-publish', async (_event, payload = {}) => {
   try {
-    const accountStatus = await lamanorSkinNetwork.status();
-    if (!accountStatus.connected) throw new Error('Önce Lamanor hesabına giriş yap.');
-    let minecraftStatus = minecraftAccount.status();
-    if (!minecraftStatus.connected) {
-      const loginResult = await minecraftAccount.login();
-      if (!loginResult || loginResult.ok !== true) throw new Error(loginResult && loginResult.error || 'Minecraft hesabı bağlanamadı.');
-    }
-    const session = await minecraftAccount.refreshMinecraftSession();
-    const profile = session && session.profile;
-    const result = await lamanorSkinNetwork.bindMinecraft(session.accessToken);
-    // Binding is only identity verification. Keep the user's current game login
-    // preference until they actually publish a skin; publishing changes the
-    // official Minecraft profile and then selects this same Microsoft UUID.
-    log(`[LAMANOR-ACCOUNT] Minecraft Java hesabı Lamanor hesabına doğrulanarak bağlandı: ${profile?.name || 'unknown'} (${profile?.id || 'unknown'}). Oyun giriş tercihi değiştirilmedi; token loglanmadı.`);
-    return { ...result, ok: true, gameAuthMode: getSelectedAuthMode() };
-  } catch (error) {
-    log(`[LAMANOR-ACCOUNT] Minecraft hesap bağlama başarısız: ${error.message}`);
-    return { ok: false, error: error.message };
-  }
-});
-ipcMain.handle('lamanor-skin-network-publish', async (_event, payload = {}) => {
-  try {
-    const accountStatus = await lamanorSkinNetwork.status();
-    if (!accountStatus.connected) throw new Error('Önce Lamanor hesabına giriş yap.');
-    const minecraftStatus = minecraftAccount.status();
-    if (!minecraftStatus.connected) {
-      const loginResult = await minecraftAccount.login();
-      if (!loginResult || loginResult.ok !== true) throw new Error(loginResult && loginResult.error || 'Minecraft hesabına giriş yapılamadı.');
-    }
-    const session = await minecraftAccount.refreshMinecraftSession();
-    const linked = await lamanorSkinNetwork.bindMinecraft(session.accessToken);
     const buffer = decodeBase64Png(payload.base64, 100);
     if (!buffer || !isMinecraftSkinPng(buffer)) throw new Error('Lamanor Skin Network için geçerli 64×64 PNG gerekli.');
     if (buffer.length > 512 * 1024) throw new Error('Skin PNG dosyası 512 KB sınırını aşıyor.');
-    const model = payload.model === 'slim' ? 'slim' : 'classic';
-    const username = String(session.profile?.name || linked.minecraftAccount?.username || '').trim();
-    const uuid = String(session.profile?.id || linked.minecraftAccount?.uuid || '').trim();
-    if (!username || !uuid) throw new Error('Doğrulanmış Minecraft Java kimliği bulunamadı.');
-    // First update and verify the user's authoritative Minecraft Java skin.
-    // The backend then reads the corresponding Mojang Session Server property
-    // (unsigned=false) and stores the original signed value/signature. This
-    // avoids a separate MineSkin signing account or external API key.
-    const applied = await minecraftAccount.applySkin(buffer, model, String(payload.name || 'Lamanor Görünümü'));
-    // The official profile now contains the selected skin. Use the exact same
-    // verified Microsoft UUID for the next game session and Paper bridge lookup.
-    setSelectedAuthMode('microsoft');
-    const expectedTextureUrl = String(applied.activeSkin?.url || '').trim();
-    if (!/^https:\/\/textures\.minecraft\.net\/texture\/[a-f0-9]{32,64}$/i.test(expectedTextureUrl)) {
-      throw new Error('Minecraft hesabına yüklenen aktif skin için geçerli texture URL alınamadı. Skin merkezi ağa yayınlanmadı.');
-    }
-    const result = await lamanorSkinNetwork.publishSkin({
-      minecraftUuid: uuid,
-      username,
-      name: String(payload.name || 'Lamanor Görünümü'),
-      model,
-      expectedTextureUrl,
-      minecraftAccessToken: session.accessToken,
-      base64: buffer.toString('base64')
-    });
-    const officialAccount = { ok: true, username: applied.account?.username || username, uuid: applied.account?.uuid || uuid };
-    log(`[LAMANOR-SKIN] Minecraft profili güncellendi ve merkezi skin imza beklemesine alındı: uuid=${uuid}; username=${username}; sha256=${result.sha256 || 'pending'}; state=${result.status}.`);
-    return { ...result, ok: true, minecraftAccount: { uuid, username }, officialAccount };
-  } catch (error) {
-    log(`[LAMANOR-SKIN] Skin yayınlama başarısız: ${error.message}`);
-    return { ok: false, error: error.message };
-  }
+    const result = await uuidSkinNetwork.publishSkin({ name: payload.name, model: payload.model, base64: buffer.toString('base64') });
+    log(`[UUID-SKIN] Guest UUID skin publish queued: sha256=${result.sha256 || 'pending'}; state=${result.status || 'unknown'}.`);
+    return { ...result, ok: true };
+  } catch (error) { const message = describeError(error); log(`[UUID-SKIN] Publish failed (${error.stage || 'unknown'} / ${error.code || 'no-code'}): ${message}`); return { ok: false, error: message, code: error.code || '', upstreamCode: error.upstreamCode || '', status: error.status || 0, stage: error.stage || 'publish' }; }
 });
-ipcMain.handle('lamanor-skin-network-job-status', async (_event, skinId) => {
-  try { return await lamanorSkinNetwork.getSkinStatus(skinId); }
+ipcMain.handle('lamanor-uuid-skin-network-job-status', async (_event, skinId) => {
+  try { return await uuidSkinNetwork.getSkinStatus(skinId); }
+  catch (error) { return { ok: false, error: describeError(error), code: error.code || '', upstreamCode: error.upstreamCode || '', status: error.status || 0, stage: error.stage || 'job-status' }; }
+});
+ipcMain.handle('lamanor-uuid-skin-network-forget-device', async () => {
+  try { return await uuidSkinNetwork.forgetDevice(); }
   catch (error) { return { ok: false, error: error.message }; }
 });
 
@@ -5626,6 +5567,54 @@ ipcMain.handle("load-settings", () => {
     lowGfx: false, parallax: true, resolution: "", java_path: "",
     installations: [], mc_lang_code: "", feedback_history: [], update_channel: "stable", last_loader: "",
   };
+});
+
+const OFFICIAL_MINECRAFT_SKIN_EDIT_URL = "https://www.minecraft.net/tr-tr/msaprofile/mygames/editskin";
+ipcMain.handle("skins-export-official-upload", async (_, payload) => {
+  let outputPath = "";
+  try {
+    const prepared = decodeOfficialSkinPng(payload);
+    const downloadsDir = app.getPath("downloads");
+    fs.mkdirSync(downloadsDir, { recursive: true });
+    const fileName = `Lamanor-${prepared.fileStem}-${Date.now()}-${crypto.randomBytes(3).toString("hex")}.png`;
+    outputPath = path.join(downloadsDir, fileName);
+    fs.writeFileSync(outputPath, prepared.buffer, { flag: "wx" });
+
+    let browserOpened = false;
+    let browserError = "";
+    try {
+      await shell.openExternal(OFFICIAL_MINECRAFT_SKIN_EDIT_URL);
+      browserOpened = true;
+    } catch (error) {
+      browserError = String(error && error.message || error);
+    }
+    try { shell.showItemInFolder(outputPath); } catch (_) {}
+
+    log(`[SKIN-EXPORT] Resmî Minecraft yüklemesi için PNG hazırlandı: ${fileName} (${prepared.model}, ${prepared.size} bayt).`);
+    return {
+      ok: true,
+      fileName,
+      filePath: outputPath,
+      model: prepared.model,
+      size: prepared.size,
+      officialUrl: OFFICIAL_MINECRAFT_SKIN_EDIT_URL,
+      browserOpened,
+      warning: browserError ? `PNG kaydedildi ancak tarayıcı açılamadı: ${browserError}` : "",
+    };
+  } catch (error) {
+    log(`[SKIN-EXPORT] Resmî skin PNG dışa aktarma başarısız: ${error && error.message || error}`);
+    return { ok: false, error: String(error && error.message || error) };
+  }
+});
+ipcMain.handle("open-downloads-folder", async () => {
+  try {
+    const downloadsDir = app.getPath("downloads");
+    fs.mkdirSync(downloadsDir, { recursive: true });
+    const error = await shell.openPath(downloadsDir);
+    return error ? { ok: false, error } : { ok: true, path: downloadsDir };
+  } catch (error) {
+    return { ok: false, error: String(error && error.message || error) };
+  }
 });
 
 ipcMain.handle("open-url", async (_, rawUrl) => {

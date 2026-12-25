@@ -31,10 +31,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Applies Mojang-signed Lamanor texture properties to Paper player profiles.
- * The skin PNG is never sent as an arbitrary URL to vanilla clients: the API
- * verifies the active Minecraft account skin, then stores the signed textures property
- * returned by Mojang Session Server (unsigned=false). No third-party signing account is used.
+ * Applies signed MineSkin textures to authenticated online-mode Paper player profiles.
+ * Minecraft ownership is verified separately: a player must redeem a short-lived
+ * Lamanor link code while logged into this online-mode server. The server-side
+ * bridge secret is never distributed to Launcher clients. The MineSkin signed
+ * textures property is attached to the verified player's Paper profile UUID.
  */
 public final class LamanorSkinBridge extends JavaPlugin implements Listener {
     private final HttpClient http = HttpClient.newBuilder()
@@ -44,6 +45,8 @@ public final class LamanorSkinBridge extends JavaPlugin implements Listener {
     private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
     private final AtomicBoolean syncing = new AtomicBoolean(false);
     private String endpoint;
+    private String bridgeSecret;
+    private final Map<UUID, Long> linkAttempts = new ConcurrentHashMap<>();
     private int timeoutMillis;
     private long cacheMillis;
 
@@ -57,7 +60,10 @@ public final class LamanorSkinBridge extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(this, this);
         if (getCommand("lamanorskin") != null) getCommand("lamanorskin").setExecutor(this::onCommand);
         if (!Bukkit.getOnlineMode()) {
-            getLogger().warning("Server online-mode=false. Offline UUIDs are not verified Minecraft Java identities; Lamanor skins will not resolve on this server. Enable online-mode or add a separately reviewed trusted-auth integration.");
+            getLogger().warning("Server online-mode=false. Minecraft UUID pairing commands are disabled; offline UUIDs are not trusted.");
+        }
+        if (bridgeSecret.length() < 32) {
+            getLogger().warning("bridgeSecret yapılandırılmamış. Skin görüntüleme çalışır; /lamanorskin link bağlantısı devre dışıdır.");
         }
         long interval = Math.max(5L, getConfig().getLong("syncOnlinePlayersSeconds", 10L)) * 20L;
         Bukkit.getScheduler().runTaskTimer(this, this::syncOnlinePlayers, interval, interval);
@@ -72,10 +78,11 @@ public final class LamanorSkinBridge extends JavaPlugin implements Listener {
     private boolean readConfiguration() {
         FileConfiguration config = getConfig();
         endpoint = config.getString("apiEndpoint", "").trim();
+        bridgeSecret = config.getString("bridgeSecret", "").trim();
         timeoutMillis = Math.max(2000, Math.min(20000, config.getInt("requestTimeoutMillis", 8000)));
         cacheMillis = Math.max(5L, Math.min(600L, config.getLong("cacheSeconds", 10L))) * 1000L;
-        if (!endpoint.startsWith("https://") || !endpoint.endsWith("/api/skin-network")) {
-            getLogger().severe("apiEndpoint yapılandırılmamış veya geçersiz. Önce Lamanor Skin Network API adresini config.yml içine yaz.");
+        if (!endpoint.startsWith("https://") || !endpoint.endsWith("/api/uuid-skin-network")) {
+            getLogger().severe("apiEndpoint yapılandırılmamış veya geçersiz. Önce UUID Skin Network API adresini config.yml içine yaz.");
             return false;
         }
         return true;
@@ -181,13 +188,16 @@ public final class LamanorSkinBridge extends JavaPlugin implements Listener {
         try {
             String decoded = new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8);
             JsonObject root = JsonParser.parseString(decoded).getAsJsonObject();
-            String profileId = root.has("profileId") ? root.get("profileId").getAsString() : "";
-            String expectedProfileId = expectedUuid.toString().replace("-", "").toLowerCase();
-            if (!profileId.replace("-", "").equalsIgnoreCase(expectedProfileId)) return false;
+            // MineSkin signs a texture property for its own generated profile ID.
+            // This is intentionally not expectedUuid. The API separately returns
+            // minecraft.uuid, which must equal the online-mode player's UUID above.
+            String signedProfileId = root.has("profileId") ? root.get("profileId").getAsString().replace("-", "") : "";
+            if (!signedProfileId.matches("(?i)[0-9a-f]{32}")) return false;
             JsonObject textures = root.getAsJsonObject("textures");
             JsonObject skin = textures == null ? null : textures.getAsJsonObject("SKIN");
             String textureUrl = skin == null || !skin.has("url") ? "" : skin.get("url").getAsString();
-            return textureUrl.matches("https://textures\\.minecraft\\.net/texture/[a-fA-F0-9]{32,64}");
+            if (!textureUrl.matches("https://textures\\.minecraft\\.net/texture/[a-fA-F0-9]{32,64}")) return false;
+            return root.has("timestamp") && root.get("timestamp").isJsonPrimitive();
         } catch (Exception ignored) {
             return false;
         }
@@ -207,8 +217,77 @@ public final class LamanorSkinBridge extends JavaPlugin implements Listener {
     }
 
     private boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("link")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("§cBu bağlantı komutunu Minecraft Java hesabıyla oyuna girmiş bir oyuncu kullanmalı.");
+                return true;
+            }
+            if (!Bukkit.getOnlineMode()) {
+                player.sendMessage("§cBu sunucu online-mode=false. Minecraft UUID doğrulaması güvenlik nedeniyle kapalı.");
+                return true;
+            }
+            if (bridgeSecret.length() < 32) {
+                player.sendMessage("§cLamanor Skin Bridge sunucu anahtarı yapılandırılmamış. Sunucu yöneticisine başvur.");
+                return true;
+            }
+            if (args.length != 2 || !args[1].replace("-", "").matches("(?i)[A-HJ-NP-Z2-9]{10}")) {
+                player.sendMessage("§eKullanım: /" + label + " link <Launcher'daki 10 karakterli kod>");
+                return true;
+            }
+            long now = System.currentTimeMillis();
+            Long lastAttempt = linkAttempts.put(player.getUniqueId(), now);
+            if (lastAttempt != null && now - lastAttempt < 5000L) {
+                player.sendMessage("§cGüvenlik için birkaç saniye bekleyip tekrar dene.");
+                return true;
+            }
+            String code = args[1].replace("-", "").toUpperCase(java.util.Locale.ROOT);
+            final boolean onlineMode = Bukkit.getOnlineMode();
+            UUID uuid = player.getUniqueId();
+            String username = player.getName();
+            player.sendMessage("§6Minecraft UUID kimliği doğrulanıyor…");
+            Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
+                String errorMessage = null;
+                boolean success = false;
+                try {
+                    URI uri = URI.create(endpoint + "?action=guest.pair.verify");
+                    JsonObject body = new JsonObject();
+                    body.addProperty("code", code);
+                    body.addProperty("uuid", uuid.toString());
+                    body.addProperty("username", username);
+                    body.addProperty("onlineMode", onlineMode);
+                    HttpRequest request = HttpRequest.newBuilder(uri)
+                            .timeout(Duration.ofMillis(timeoutMillis))
+                            .header("Content-Type", "application/json")
+                            .header("Accept", "application/json")
+                            .header("User-Agent", "LamanorSkinBridge/1.0")
+                            .header("X-Lamanor-Bridge-Key", bridgeSecret)
+                            .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
+                            .build();
+                    HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                    JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();
+                    success = response.statusCode() == 200 && result.has("linked") && result.get("linked").getAsBoolean();
+                    if (!success) errorMessage = result.has("error") ? result.get("error").getAsString() : "Lamanor bağlantısı doğrulanamadı (HTTP " + response.statusCode() + ").";
+                } catch (Exception exception) {
+                    errorMessage = "Lamanor API bağlantısı başarısız: " + safeMessage(exception);
+                }
+                final boolean linked = success;
+                final String message = errorMessage;
+                Bukkit.getScheduler().runTask(this, () -> {
+                    Player online = Bukkit.getPlayer(uuid);
+                    if (online == null || !online.isOnline()) return;
+                    if (linked) {
+                        cache.remove(uuid.toString().toLowerCase(java.util.Locale.ROOT));
+                        online.sendMessage("§aMinecraft UUID Lamanor Skin Ağına eşleştirildi: §f" + username + "§a. Artık Lamanor skin ağında görünüm paylaşabilirsin.");
+                    } else {
+                        online.sendMessage("§cUUID eşleştirmesi yapılamadı: §f" + (message == null ? "Bilinmeyen hata" : message));
+                    }
+                });
+            });
+            return true;
+        }
+
         if (args.length == 0) {
-            sender.sendMessage("§6Lamanor Skin Bridge §7- /" + label + " reload | refresh [player]");
+            sender.sendMessage("§6Lamanor Skin Bridge §7- /" + label + " link <kod> | reload | refresh [player]");
             return true;
         }
         if (!sender.hasPermission("lamanorskin.admin")) {
@@ -233,12 +312,12 @@ public final class LamanorSkinBridge extends JavaPlugin implements Listener {
                 sender.sendMessage("§cKullanım: /" + label + " refresh <oyuncu>");
                 return true;
             }
-            cache.remove(target.getUniqueId().toString().toLowerCase());
+            cache.remove(target.getUniqueId().toString().toLowerCase(java.util.Locale.ROOT));
             resolveAndApply(target, true);
             sender.sendMessage("§a" + target.getName() + " için skin yenileme isteği gönderildi.");
             return true;
         }
-        sender.sendMessage("§cBilinmeyen alt komut. /" + label + " reload | refresh [player]");
+        sender.sendMessage("§cBilinmeyen alt komut. /" + label + " link <kod> | reload | refresh [player]");
         return true;
     }
 

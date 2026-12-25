@@ -1,60 +1,50 @@
-# Lamanor Skin Bridge — Paper sunucu kurulumu
+# Lamanor Skin Bridge — PATCH48 Paper kurulumu
 
 ## Gereksinimler
 
 - Paper 1.21.4 (bu kaynak hedefi)
 - Java 21
-- PATCH39 Lamanor Skin Network Vercel API'si deploy edilmiş ve Supabase şeması kurulmuş olmalı
+- Gradle 8.10.2+ (Gradle 8.x)
+- Vercel `api/uuid-skin-network.js` Production deploy edilmiş olmalı
+- Supabase UUID Skin Network şeması kurulmuş olmalı
 - Sunucu `online-mode=true` kullanmalı
 
-Offline-mode UUID'leri Mojang Java UUID'si değildir. Güvenli doğrulanmış kimlik için eklenti username-only fallback yapmaz; bu nedenle offline-mode sunucuda Lamanor skin çözümleme devre dışı kalır. AuthMe benzeri bir eklentiyle entegre olmak ayrıca güvenilir post-auth doğrulaması gerektirir ve bu sürümde desteklenmez.
+Lamanor e-posta/parola hesabı veya Supabase Auth gerekmez. Offline-mode UUID'leri Mojang Java UUID'si olmadığından desteklenmez.
 
 ## JAR üretimi
 
-Windows:
-
-1. JDK 21 kur.
-2. Gradle 8.10.2 veya yeni bir sürüm kur.
-3. `server-plugin/lamanor-skin-bridge` klasörüne gir.
-4. `build.bat` çalıştır.
-
-Linux/macOS:
-
-```sh
-cd server-plugin/lamanor-skin-bridge
-./build.sh
-```
-
-Başarılı build sonrası:
+Windows'ta `server-plugin/lamanor-skin-bridge` klasöründe `build.bat`; Linux/macOS'ta `./build.sh` çalıştır. Oluşan JAR:
 
 `build/libs/lamanor-skin-bridge-1.0.0.jar`
 
 ## Paper'a kurulum
 
-1. Sunucuyu tamamen kapat ve yedeğini al.
-2. JAR dosyasını `plugins/` klasörüne kopyala.
-3. `plugins/LamanorSkinBridge/config.yml` oluşması için sunucuyu bir kez açıp kapat.
-4. `apiEndpoint` alanına gerçek API adresini yaz:
+1. Sunucuyu kapat ve yedeğini al.
+2. JAR'ı `plugins/` içine kopyala.
+3. Sunucuyu bir kez açıp kapat; `plugins/LamanorSkinBridge/config.yml` oluşur.
+4. Aşağıdaki ayarları yap:
 
 ```yaml
-apiEndpoint: 'https://<senin-vercel-projen>.vercel.app/api/skin-network'
+apiEndpoint: 'https://<vercel-domain>/api/uuid-skin-network'
+bridgeSecret: '<Vercel LAMANOR_BRIDGE_SHARED_SECRET ile aynı değer>'
 requestTimeoutMillis: 8000
 cacheSeconds: 10
 syncOnlinePlayersSeconds: 10
 ```
 
 5. Sunucuyu yeniden başlat.
-6. Konsolda `Lamanor Skin Bridge enabled` mesajını doğrula.
-7. `/lamanorskin refresh <oyuncu>` komutuyla bir oyuncunun skin'ini yenile.
+6. Konsolda `Lamanor Skin Bridge enabled` mesajını kontrol et.
+7. Oyuncu UUID eşleştirmesi için `/lamanorskin link KOD` kullanır.
 
 ## Çalışma şekli
 
-- Oyuncu girişinde UUID ile API sorgulanır.
-- Skin bulunursa imzalı `textures` özelliği Paper PlayerProfile'a eklenir.
-- `Player#setPlayerProfile` ile yeni profil izleyen istemcilere gönderilir.
-- Çevrimiçi oyuncular varsayılan olarak 10 saniyede bir senkronlanır; API ve eklenti önbelleği de 10 saniyedir.
-- Skin bulunmazsa oyuncunun mevcut Mojang skin'i silinmez. API yalnızca doğrulanmış online-mode UUID ile arama yapar; Ely.by veya MineSkin hesabı gerekmez.
+- Oyuncu online-mode sunucuya girdiğinde UUID `Player#getUniqueId()` ile alınır.
+- Bridge, imzalı texture verisini UUID-only API'den sorgular.
+- `textures` imzalı profil özelliği Paper PlayerProfile'a eklenir.
+- `Player#setPlayerProfile` profil değişikliğini bağlı izleyicilere gönderir.
+- HTTP istekleri Bukkit ana thread dışında yapılır.
+- Skin bulunmazsa mevcut Mojang görünümü korunur.
 
 ## Test
 
-İlk önce ayrı test sunucusunda iki online-mode Java hesabıyla doğrula. Birinci ve ikinci hesap Lamanor'da ayrı ayrı skin bağlamalıdır. İki oyuncu da sunucuda birbirinin doğru görünümünü görmelidir. Üçüncü taraf launcher kullanan ama aynı online-mode Java hesabıyla gelen oyuncu da sunucu köprüsünün uyguladığı görünümü görür.
+Önce yedekli bir test sunucusunda iki online-mode Java hesabı kullan. Bir oyuncu yeni skin yayınlayınca diğer oyuncunun, farklı launcher kullansa da, görünümü gördüğünü doğrula. Bu davranış yalnızca aynı Paper Bridge sunucusu için geçerlidir.

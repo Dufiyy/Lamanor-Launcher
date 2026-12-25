@@ -101,3 +101,8 @@ PATCH41, token değerlerini hiçbir zaman loglamadan yalnızca eksik alan adın�
 Yeni hesapta e-posta doğrulaması açıksa `signup` cevabında session dönmemesi normaldir; bu durumda launcher oturum dosyası yazmaz, doğrulamayı bekler. Doğrulama tamamlanıp giriş yapıldığında `token?grant_type=password` endpoint'inden iki jeton birlikte alınır.
 
 Eğer `refresh_token` eksik hatası sürerse Vercel'de PATCH41 `api/skin-network.js` dosyasının Production deployment'a geldiğini, doğru Supabase proje URL/anon key kullanıldığını ve eski bir Preview deployment adresinin launcher config'inde kalmadığını kontrol et. Jetonların kendisini paylaşma.
+
+
+## PATCH42 — 12 karakterli Supabase yenileme jetonu için ek düzeltme
+
+PATCH41'deki eski 16 karakter alt sınırı Supabase'in 12 karakterli refresh tokenlarıyla uyumlu değildi. PATCH42 bu sınırı kaldırdı; refresh token artık boş olmama, kontrol/boşluk karakteri içermeme ve 8192 karakteri aşmama koşullarıyla denetlenir. Access token için ayrı JWT uzunluk doğrulaması korunur. Ayrıntılı rapor `docs/PATCH42_AUTH_REFRESH_TOKEN_FIX_TR.md` içindedir. Düzeltmenin tam uygulanması için Vercel `api/skin-network.js` Production deployment'ı ve launcher `src/lamanor-skin-network.js` içeren masaüstü build'i birlikte güncellenmelidir.

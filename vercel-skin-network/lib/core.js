@@ -7,6 +7,67 @@ const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const MAX_SKIN_BYTES = 512 * 1024;
 
+const LINK_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const GUEST_DEVICE_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/; // 32 random bytes encoded as base64url
+
+function generateGuestDeviceToken(randomBytes = crypto.randomBytes) {
+  const bytes = randomBytes(32);
+  if (!Buffer.isBuffer(bytes) || bytes.length !== 32) throw new Error('Guest device token random source must return 32 bytes.');
+  return bytes.toString('base64url');
+}
+
+function normalizeGuestDeviceToken(value) {
+  const token = String(value || '').trim();
+  return GUEST_DEVICE_TOKEN_RE.test(token) ? token : '';
+}
+
+function hashGuestDeviceToken(value) {
+  const token = normalizeGuestDeviceToken(value);
+  if (!token) throw new Error('UUID cihaz anahtarı biçimi geçersiz.');
+  return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+function generateMinecraftLinkCode(randomBytes = crypto.randomBytes) {
+  const bytes = randomBytes(10);
+  if (!Buffer.isBuffer(bytes) || bytes.length !== 10) throw new Error('Link code random source must return 10 bytes.');
+  const raw = Array.from(bytes, byte => LINK_CODE_ALPHABET[byte & 31]).join('');
+  return `${raw.slice(0, 5)}-${raw.slice(5)}`;
+}
+
+function normalizeMinecraftLinkCode(value) {
+  const raw = String(value || '').toUpperCase().replace(/[\s-]/g, '');
+  return raw.length === 10 && new RegExp(`^[${LINK_CODE_ALPHABET}]{10}$`).test(raw) ? raw : '';
+}
+
+function hashMinecraftLinkCode(value) {
+  const normalized = normalizeMinecraftLinkCode(value);
+  if (!normalized) throw new Error('Minecraft link code formatı geçersiz.');
+  return crypto.createHash('sha256').update(normalized, 'utf8').digest('hex');
+}
+
+function extractMineSkinTexture(payload, expectedModel = 'classic') {
+  const root = payload && typeof payload === 'object' ? payload : {};
+  const skin = root.skin && typeof root.skin === 'object' ? root.skin : (root.result?.skin || {});
+  const texture = skin.texture && typeof skin.texture === 'object' ? skin.texture : {};
+  const data = texture.data && typeof texture.data === 'object' ? texture.data : texture;
+  const value = String(data.value || '').trim();
+  const signature = String(data.signature || '').trim();
+  const skinUrl = String(texture.url?.skin || skin.url?.skin || '').trim();
+  if (value.length < 100 || value.length >= 100_000 || signature.length < 40 || signature.length >= 10_000) return null;
+  if (!isMinecraftTextureUrl(skinUrl)) return null;
+  let decoded;
+  try { decoded = JSON.parse(Buffer.from(value, 'base64').toString('utf8')); } catch (_) { return null; }
+  const profileId = String(decoded?.profileId || '').replace(/-/g, '');
+  if (!/^[0-9a-f]{32}$/i.test(profileId)) return null;
+  const embeddedUrl = String(decoded?.textures?.SKIN?.url || '').trim();
+  if (!isMinecraftTextureUrl(embeddedUrl) || embeddedUrl !== skinUrl) return null;
+  const metadataModel = String(decoded?.textures?.SKIN?.metadata?.model || '').toLowerCase();
+  const responseModel = String(skin.variant || skin.model || '').toLowerCase();
+  const model = responseModel === 'slim' || metadataModel === 'slim' ? 'slim' : 'classic';
+  if (model !== (expectedModel === 'slim' ? 'slim' : 'classic')) return null;
+  return { value, signature, skinUrl, model, profileId: profileId.toLowerCase(), source: 'mineskin' };
+}
+
 function normalizeUuid(value) {
   const compact = String(value || '').replace(/-/g, '').toLowerCase();
   if (!/^[0-9a-f]{32}$/.test(compact)) return '';
@@ -79,5 +140,14 @@ module.exports = {
   decodeSkinBase64,
   isMinecraftTextureUrl,
   extractSignedSessionTexture,
-  safeSkinName
+  safeSkinName,
+  LINK_CODE_ALPHABET,
+  generateMinecraftLinkCode,
+  normalizeMinecraftLinkCode,
+  hashMinecraftLinkCode,
+  extractMineSkinTexture,
+  GUEST_DEVICE_TOKEN_RE,
+  generateGuestDeviceToken,
+  normalizeGuestDeviceToken,
+  hashGuestDeviceToken
 };

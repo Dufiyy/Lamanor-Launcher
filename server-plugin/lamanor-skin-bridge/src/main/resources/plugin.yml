@@ -7,8 +7,8 @@ description: Lamanor Skin Network signed-texture bridge for Paper servers.
 website: https://lamanor.net
 commands:
   lamanorskin:
-    description: Lamanor Skin Bridge management and refresh commands.
-    usage: /lamanorskin <reload|refresh [player]>
+    description: UUID pairing, skin refresh and bridge management commands.
+    usage: /lamanorskin <link <code>|reload|refresh [player]>
     aliases: [lskin]
 permissions:
   lamanorskin.admin:

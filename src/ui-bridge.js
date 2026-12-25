@@ -582,11 +582,15 @@
     return { ok: true, vid: target.v, loader: target.l || "Vanilla" };
   };
 
-  window.installModLoaderForVersion = function (gameVersion, loader, taskId) {
+  window.installModLoaderForVersion = function (gameVersion, loader, taskId, options) {
     var gv = String(gameVersion || "").trim();
     var ld = String(loader || "").trim().toLowerCase();
+    var selectAfterInstall = !(options && options.select === false);
+    var previousVersionId = String((window.cur && window.cur.v) || ST.settings.last_version || "");
+    var previousLoader = String((window.cur && window.cur.l) || ST.settings.last_loader || "Vanilla");
     if (!/^\d+\.\d+(?:\.\d+)?$/.test(gv)) return Promise.reject(new Error("Geçersiz Minecraft sürümü."));
     if (["fabric", "forge", "neoforge", "quilt"].indexOf(ld) < 0) return Promise.reject(new Error("Otomatik kurulumu desteklenmeyen yükleyici: " + ld));
+    if (!selectAfterInstall && !previousVersionId) return Promise.reject(new Error("Yeni yükleyici profili kurulmadan önce korunacak mevcut Minecraft kurulumu seçilmelidir."));
     if (ST.loaderInstallPromise) return ST.loaderInstallPromise;
     ST.loaderInstallPromise = L.versions.install(gv, taskId).then(function (baseResult) {
       if (!baseResult || baseResult.ok === false) throw new Error(baseResult && baseResult.error || "Minecraft temel sürümü indirilemedi.");
@@ -603,18 +607,25 @@
         var previous = (ST.settings.installations || []).filter(function (m) { return m && m.vid !== newVid; });
         previous.unshift({ vid: newVid, name: gv + " · " + loaderLabel, loader: loaderLabel, icon: iconForVid(newVid) });
         ST.settings.installations = previous;
-        ST.settings.last_version = newVid;
-        ST.settings.last_loader = loaderLabel;
+        // A helper profile (for example Iris/Fabric) may be prepared for a
+        // shader pack without replacing the user's active Vanilla installation.
+        ST.settings.last_version = selectAfterInstall ? newVid : previousVersionId;
+        ST.settings.last_loader = selectAfterInstall ? loaderLabel : previousLoader;
         return L.settings.save(ST.settings).then(function () {
           return initVersionsAndInstalls();
         }).then(function () {
-          var target = (window.IN || []).filter(function (entry) { return entry && entry.v === newVid; })[0];
-          if (!target) throw new Error(loaderLabel + " kuruldu ancak kurulum listesinde doğrulanamadı.");
-          window.cur = target;
+          var installedTarget = (window.IN || []).filter(function (entry) { return entry && entry.v === newVid; })[0];
+          if (!installedTarget) throw new Error(loaderLabel + " kuruldu ancak kurulum listesinde doğrulanamadı.");
+          var activeTarget = selectAfterInstall
+            ? installedTarget
+            : (window.IN || []).filter(function (entry) { return entry && entry.v === previousVersionId; })[0];
+          if (!activeTarget) throw new Error("Yeni profil kuruldu ancak önceki seçili Minecraft kurulumu geri yüklenemedi.");
+          window.cur = activeTarget;
+          ST.lastPersistCur = activeTarget.v;
           window.renderBar && window.renderBar();
           window.renderInst && window.renderInst();
-          window.renderVerSel && window.renderVerSel(target.v);
-          return { ok: true, vid: newVid, loader: loaderLabel };
+          window.renderVerSel && window.renderVerSel(activeTarget.v);
+          return { ok: true, vid: newVid, loader: loaderLabel, selected: selectAfterInstall, activeVid: activeTarget.v };
         });
       });
     }).finally(function () {

@@ -162,9 +162,23 @@ function createMinecraftAccountManager(options) {
     try { mcAuth = await mcResponse.json(); } catch (_) {}
     if (!mcResponse.ok) {
       if (mcResponse.status === 403) {
-        throw new Error('Minecraft Services, Lamanor uygulama kimliğinin bu API için yetkisini reddetti (HTTP 403). Lamanor adına kayıtlı Client ID için Microsoft/Minecraft servis erişimini doğrulamak gerekir. Başka launcher Client ID’si kullanılmayacak.');
+        const providerDetail = String(mcAuth.errorMessage || mcAuth.error || '').replace(/[\r\n\t]+/g, ' ').slice(0, 180);
+        const error = new Error(
+          `Microsoft girişi ve Xbox doğrulaması tamamlandı; ancak Minecraft Services Lamanor Client ID'sine erişim izni vermedi (HTTP 403). ` +
+          `Bu hata Microsoft hesabının parolasından veya localhost yönlendirmesinden kaynaklanmıyor. ` +
+          `${getClientIdOrThrow()} uygulama kimliği için Minecraft Services uygulama kaydı/onayı gerekiyor. ` +
+          `Onay verilene kadar resmî Minecraft profili okunamaz ve skin yüklenemez. ${providerDetail}`
+        );
+        error.code = 'MS_MINECRAFT_APP_NOT_APPROVED';
+        error.status = 403;
+        error.endpoint = 'https://api.minecraftservices.com/authentication/login_with_xbox';
+        throw error;
       }
-      throw new Error(`Minecraft Services oturum doğrulaması başarısız (HTTP ${mcResponse.status}).`);
+      const detail = String(mcAuth.errorMessage || mcAuth.error || '').replace(/[\r\n\t]+/g, ' ').slice(0, 180);
+      const error = new Error(`Minecraft Services oturum doğrulaması başarısız (HTTP ${mcResponse.status})${detail ? `: ${detail}` : ''}.`);
+      error.status = mcResponse.status;
+      error.endpoint = 'https://api.minecraftservices.com/authentication/login_with_xbox';
+      throw error;
     }
     const mcAccessToken = String(mcAuth.access_token || '');
     if (!mcAccessToken) throw new Error('Minecraft Services erişim jetonu döndürmedi.');
@@ -202,8 +216,12 @@ function createMinecraftAccountManager(options) {
       error.code = 'MS_REFRESH_FAILED';
       throw error;
     }
-    if (tokenData.refresh_token) writeRecord({ id: record.uuid, name: record.username }, tokenData.refresh_token);
+    const nextRefreshToken = String(tokenData.refresh_token || refreshToken);
+    if (tokenData.refresh_token) writeRecord({ id: record.uuid, name: record.username }, nextRefreshToken);
     cachedSession = await exchangeMicrosoftForMinecraft(tokenData.access_token);
+    // A pending record can become a fully verified Minecraft Java identity once
+    // the application's Minecraft Services access has been approved.
+    writeRecord(cachedSession.profile, nextRefreshToken);
     return cachedSession;
   }
   async function waitForAuthorizationCode(clientId, verifier, challenge, state) {
@@ -243,7 +261,7 @@ function createMinecraftAccountManager(options) {
           finish(new Error('Microsoft OAuth state doğrulaması başarısız.')); return;
         }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-        res.end('<!doctype html><meta charset="utf-8"><title>Lamanor</title><p>Microsoft hesabı doğrulandı. Lamanor Launcher’a dönebilirsin.</p>');
+        res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lamanor</title><p>Microsoft oturum izni alındı. Lamanor şimdi Xbox Live ve Minecraft Java erişimini denetliyor. Tarayıcı sekmesini kapatabilir, Launcher açıkken sonucun görünmesini bekleyebilirsin. Bu sayfa tek başına Minecraft hesabının doğrulandığı anlamına gelmez.</p>');
         finish(null, { code: incoming.searchParams.get('code'), redirectUri });
       });
       activeServer = server;
@@ -289,7 +307,22 @@ function createMinecraftAccountManager(options) {
     });
     const tokenData = await parseJsonResponse(tokenResponse, 'Microsoft erişim jetonu');
     if (!tokenData.access_token || !tokenData.refresh_token) throw new Error('Microsoft token yanıtında gerekli erişim/yenileme jetonları bulunamadı.');
-    const session = await exchangeMicrosoftForMinecraft(tokenData.access_token);
+    let session;
+    try {
+      session = await exchangeMicrosoftForMinecraft(tokenData.access_token);
+    } catch (error) {
+      // Microsoft OAuth succeeded and provided a refresh token. Keep it encrypted
+      // even if Minecraft Services rejects the app registration, so the user is
+      // not sent through the browser sign-in loop on every skin action. The
+      // record remains pending (no UUID/name) until Minecraft profile access works.
+      if (error && error.code === 'MS_MINECRAFT_APP_NOT_APPROVED') {
+        try { writeRecord({ id: '', name: '' }, tokenData.refresh_token); }
+        catch (storageError) {
+          error.message = `${error.message} Microsoft oturumu güvenli saklanamadı: ${storageError.message}`;
+        }
+      }
+      throw error;
+    }
     writeRecord(session.profile, tokenData.refresh_token);
     cachedSession = session;
     log(`Microsoft Minecraft hesabı bağlandı: ${session.profile.name} (${formatUuid(session.profile.id)})`);
@@ -392,6 +425,8 @@ function createMinecraftAccountManager(options) {
     return {
       ok: true,
       connected: tokenReadable,
+      minecraftVerified: tokenReadable && !!formatUuid(record.uuid) && /^[A-Za-z0-9_]{3,16}$/.test(String(record.username || '')),
+      pendingMinecraftVerification: tokenReadable && !(!!formatUuid(record.uuid) && /^[A-Za-z0-9_]{3,16}$/.test(String(record.username || ''))),
       username: tokenReadable ? String(record.username || '') : '',
       uuid: tokenReadable ? formatUuid(record.uuid) : '',
       configured: CLIENT_ID_RE.test(String(typeof getClientId === 'function' ? getClientId() : '').trim()),

@@ -1,7 +1,7 @@
 {
   "name": "lamanor-launcher",
   "productName": "Lamanor Launcher",
-  "version": "0.1.2",
+  "version": "0.1.7",
   "description": "Lamanor Minecraft Launcher",
   "main": "main.js",
   "author": "Lamanor",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "check": "node tools/check-project.js && node tools/test-feedback-api.js && node tools/test-safe-zip-path.js && node tools/test-instance-profile.js && node tools/test-mod-metadata.js && node tools/test-skin-resource-pack.js && node tools/test-update-channel.js && node tools/test-release-workflow.js && node tools/test-local-skin-engine.js && node tools/test-skin-runtime-policy.js && node tools/test-manual-mod-import.js && node tools/test-skin-catalog.js && node tools/test-minecraft-account.js && node tools/test-loader-install.js && node tools/test-mod-backups.js && node tools/test-release-history.js && node tools/test-minecraft-launch-auth.js && node tools/test-shader-runtime-policy.js && node tools/test-skin-profile-store.js && node tools/test-public-skin-service.js && node tools/test-yggdrasil-account.js && node tools/test-auth-selection.js && node tools/test-authlib-injector.js && node tools/test-skin-apply-policy.js && node tools/test-skin-visibility-contract.js && node tools/test-skin-network-core.js && node tools/test-lamanor-skin-network.js && node tools/test-skin-network-contract.js && node tools/test-skin-network-api.js && node tools/test-auth-email-flow.js && node tools/test-email-redirect-contract.js",
+    "check": "node tools/check-project.js && node tools/test-feedback-api.js && node tools/test-safe-zip-path.js && node tools/test-instance-profile.js && node tools/test-mod-metadata.js && node tools/test-skin-resource-pack.js && node tools/test-update-channel.js && node tools/test-release-workflow.js && node tools/test-local-skin-engine.js && node tools/test-skin-runtime-policy.js && node tools/test-manual-mod-import.js && node tools/test-skin-catalog.js && node tools/test-minecraft-account.js && node tools/test-minecraft-pending-auth.js && node tools/test-loader-install.js && node tools/test-mod-backups.js && node tools/test-release-history.js && node tools/test-minecraft-launch-auth.js && node tools/test-shader-runtime-policy.js && node tools/test-profile-selection-isolation.js && node tools/test-skin-profile-store.js && node tools/test-public-skin-service.js && node tools/test-yggdrasil-account.js && node tools/test-auth-selection.js && node tools/test-authlib-injector.js && node tools/test-skin-apply-policy.js && node tools/test-skin-visibility-contract.js && node tools/test-skin-network-core.js && node tools/test-skin-network-contract.js && node tools/test-official-skin-upload.js && node tools/test-uuid-only-skin-network.js && node tools/test-uuid-only-skin-network-api.js",
     "check:feedback-api": "node tools/test-feedback-api.js",
     "check:source": "node tools/check-project.js --source-only",
     "build": "electron-builder",
@@ -18,7 +18,10 @@
     "diagnose:skin-modrinth": "node tools/diagnose-skin-modrinth.js",
     "check:profiles": "node tools/test-instance-profile.js && node tools/test-mod-metadata.js && node tools/test-skin-resource-pack.js",
     "check:shaders": "node tools/test-shader-runtime-policy.js",
-    "check:skin-network": "node tools/test-skin-network-core.js && node tools/test-lamanor-skin-network.js && node tools/test-skin-network-contract.js && node tools/test-skin-network-api.js"
+    "check:skin-network": "node tools/test-skin-network-core.js && node tools/test-skin-network-contract.js && node tools/test-uuid-only-skin-network.js && node tools/test-uuid-only-skin-network-api.js",
+    "check:uuid-skin-network": "node tools/test-skin-network-contract.js && node tools/test-uuid-only-skin-network.js && node tools/test-uuid-only-skin-network-api.js",
+    "check:skin-official-upload": "node tools/test-official-skin-upload.js",
+    "check:skin-network-production": "node tools/check-skin-network-production.js"
   },
   "devDependencies": {
     "electron": "^45.7.0",

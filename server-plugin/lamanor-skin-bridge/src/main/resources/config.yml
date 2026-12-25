@@ -1,6 +1,8 @@
 # Public HTTPS endpoint of the deployed Lamanor Skin Network API.
 # The endpoint contains no secret; never place Supabase service-role keys here.
 apiEndpoint: ''
+# Secret shared only with the Lamanor Vercel API. Never share this file publicly. It is not a player account password.
+bridgeSecret: ''
 requestTimeoutMillis: 8000
 cacheSeconds: 10
 syncOnlinePlayersSeconds: 10

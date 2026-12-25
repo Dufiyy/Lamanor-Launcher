@@ -9,7 +9,11 @@ const {
   decodeSkinBase64,
   isMinecraftTextureUrl,
   extractSignedSessionTexture,
-  safeSkinName
+  safeSkinName,
+  generateMinecraftLinkCode,
+  normalizeMinecraftLinkCode,
+  hashMinecraftLinkCode,
+  extractMineSkinTexture
 } = require('../vercel-skin-network/lib/core');
 
 function makePng(width = 64, height = 64) {
@@ -58,4 +62,27 @@ assert.equal(extractSignedSessionTexture({ id: '0123456789abcdef0123456789abcdef
 assert.equal(extractSignedSessionTexture({ id: '0123456789abcdef0123456789abcdef', properties: [{ name: 'textures', value, signature: '' }] }, `https://textures.minecraft.net/texture/${'a'.repeat(64)}`, '01234567-89ab-cdef-0123-456789abcdef'), null);
 assert.equal(safeSkinName('  Test\nSkin\u0000  '), 'Test Skin');
 
-console.log('Lamanor Skin Network core tests passed: UUID normalization, username validation, 64x64 PNG/hash, Mojang Session Server signed texture validation, exact URL binding and safe names.');
+const deterministicCode = generateMinecraftLinkCode(() => Buffer.from([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
+assert.match(deterministicCode, /^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/);
+assert.equal(normalizeMinecraftLinkCode(deterministicCode.toLowerCase()), deterministicCode.replace('-', ''));
+assert.equal(normalizeMinecraftLinkCode('bad-code'), '');
+assert.equal(hashMinecraftLinkCode(deterministicCode).length, 64);
+assert.notEqual(hashMinecraftLinkCode(deterministicCode), hashMinecraftLinkCode(generateMinecraftLinkCode(() => Buffer.from([9, 8, 7, 6, 5, 4, 3, 2, 1, 0]))));
+
+const mineSkinUrl = `https://textures.minecraft.net/texture/${'b'.repeat(64)}`;
+const mineSkinValue = Buffer.from(JSON.stringify({
+  timestamp: 1735000000000,
+  // MineSkin's generated profile is not the linked player's Minecraft UUID.
+  profileId: 'fedcba9876543210fedcba9876543210',
+  textures: { SKIN: { url: mineSkinUrl, metadata: { model: 'slim' } } }
+})).toString('base64');
+const mineSkinSigned = extractMineSkinTexture({
+  success: true,
+  skin: { variant: 'slim', texture: { data: { value: mineSkinValue, signature: 'm'.repeat(256) }, url: { skin: mineSkinUrl } } }
+}, 'slim');
+assert.ok(mineSkinSigned, 'MineSkin signed texture should be accepted for a linked player despite a different signed profileId.');
+assert.equal(mineSkinSigned.profileId, 'fedcba9876543210fedcba9876543210');
+assert.equal(mineSkinSigned.skinUrl, mineSkinUrl);
+assert.equal(extractMineSkinTexture({ skin: { variant: 'classic', texture: { data: { value: mineSkinValue, signature: 'm'.repeat(256) }, url: { skin: mineSkinUrl } } } }, 'classic'), null, 'MineSkin model mismatch must be rejected.');
+
+console.log('Lamanor Skin Network core tests passed: UUID/username and PNG validation, Mojang/MineSkin signed texture validation, one-time link code generation/normalization/hash, and safe names.');

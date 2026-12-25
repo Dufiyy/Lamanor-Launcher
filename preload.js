@@ -73,18 +73,19 @@ contextBridge.exposeInMainWorld("lanor", {
     apply:           (skinName)            => ipcRenderer.invoke("apply-skin", skinName),
     applyFromData:   (name, model, base64Wide, base64Slim, vid, loader, username) =>
       ipcRenderer.invoke("apply-skin-from-data", name, model, base64Wide, base64Slim, vid, loader, username),
+    exportOfficialUpload: (payload) => ipcRenderer.invoke("skins-export-official-upload", payload),
   },
 
-  // ── Lamanor Skin Network hesabı ve merkezi skin senkronizasyonu ──
-  skinNetwork: {
-    status: () => ipcRenderer.invoke('lamanor-skin-network-status'),
-    signup: (email, password, displayName) => ipcRenderer.invoke('lamanor-skin-network-signup', email, password, displayName),
-    resendSignupConfirmation: (email) => ipcRenderer.invoke('lamanor-skin-network-resend', email),
-    login: (email, password) => ipcRenderer.invoke('lamanor-skin-network-login', email, password),
-    logout: () => ipcRenderer.invoke('lamanor-skin-network-logout'),
-    linkMinecraft: () => ipcRenderer.invoke('lamanor-skin-network-link-minecraft'),
-    publish: (payload) => ipcRenderer.invoke('lamanor-skin-network-publish', payload),
-    jobStatus: (skinId) => ipcRenderer.invoke('lamanor-skin-network-job-status', skinId),
+  // PATCH49: only UUID device-based skin network API is exposed.
+
+  // ── PATCH49: UUID-only network; no Lamanor email/password account ──
+  uuidSkinNetwork: {
+    status: () => ipcRenderer.invoke('lamanor-uuid-skin-network-status'),
+    createLinkCode: () => ipcRenderer.invoke('lamanor-uuid-skin-network-create-link-code'),
+    preflight: () => ipcRenderer.invoke('lamanor-uuid-skin-network-preflight'),
+    publish: (payload) => ipcRenderer.invoke('lamanor-uuid-skin-network-publish', payload),
+    jobStatus: (skinId) => ipcRenderer.invoke('lamanor-uuid-skin-network-job-status', skinId),
+    forgetDevice: () => ipcRenderer.invoke('lamanor-uuid-skin-network-forget-device')
   },
 
   // ── Resmî Minecraft hesabı / skin işlemleri ───────────────────────
@@ -175,6 +176,7 @@ contextBridge.exposeInMainWorld("lanor", {
     openResourcepacksDir: () => ipcRenderer.invoke("open-resourcepacks-dir"),
     openShaderpacksDir:   () => ipcRenderer.invoke("open-shaderpacks-dir"),
     openVersionDir:       (vid) => ipcRenderer.invoke("open-version-dir", vid),
+    openDownloadsDir:     () => ipcRenderer.invoke("open-downloads-folder"),
   },
 
   // ── Önbellek & Onarım ─────────────────────────────────────────────

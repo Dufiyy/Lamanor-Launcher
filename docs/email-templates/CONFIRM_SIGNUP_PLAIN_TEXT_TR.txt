@@ -1,9 +1,0 @@
-Lamanor hesabını doğrula
-
-Lamanor Skin Network hesabını oluşturduğun için teşekkürler.
-Hesabını etkinleştirmek için aşağıdaki bağlantıyı aç:
-
-{{ .ConfirmationURL }}
-
-Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.
-Doğrulama bağlantını kimseyle paylaşma.

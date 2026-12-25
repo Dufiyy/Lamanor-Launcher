@@ -1,3 +1,5 @@
+> **ARŞİV —** Bu dosya PATCH39 davranışını kaydeder. PATCH46 ile Minecraft Services üzerinden skin bağlama/yayınlama akışı kaldırılmış, online-mode Paper bağlantı kodu ve MineSkin imzalı merkezi ağ getirilmiştir. Yeni kurulum için [`../PATCH46_CROSS_LAUNCHER_SKIN_NETWORK_TR.md`](../PATCH46_CROSS_LAUNCHER_SKIN_NETWORK_TR.md) kullan.
+
 # PATCH39 — Lamanor Skin Network
 
 ## Amaç
